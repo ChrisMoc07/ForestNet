@@ -90,7 +90,7 @@ def generate_tiles(cfg, forest_path, logger, return_type='voxelized'):
 
 
 # get offset and semantic predictions for all tiles
-def get_pointwise_preds(model, dataloader, config, logger=None):
+def get_pointwise_preds(model, dataloader, config, logger=None, collect_backbone_feats=True):
     with torch.no_grad():
         model.eval()
         semantic_prediction_logits, offset_predictions, semantic_labels, offset_labels, coords, instance_labels, backbone_feats, input_feats = [], [], [], [], [], [], [], []
@@ -114,19 +114,24 @@ def get_pointwise_preds(model, dataloader, config, logger=None):
             input_feats.append(batch['input_feats'][batch['masks_inner']])
             semantic_prediction_logits.append(semantic_prediction_logit[batch['masks_inner']]), semantic_labels.append(batch['semantic_labels'][batch['masks_inner']])
             offset_predictions.append(offset_prediction[batch['masks_inner']]), offset_labels.append(batch['offset_labels'][batch['masks_inner']])
-            coords.append(batch['coords'][batch['masks_inner']]), instance_labels.append(batch['instance_labels'][batch['masks_inner']]), backbone_feats.append(backbone_feat[batch['masks_inner']])
+            coords.append(batch['coords'][batch['masks_inner']]), instance_labels.append(batch['instance_labels'][batch['masks_inner']])
+            if collect_backbone_feats:
+                backbone_feats.append(backbone_feat[batch['masks_inner']])
 
     input_feats = torch.cat(input_feats, 0).numpy()
     semantic_prediction_logits, semantic_labels = torch.cat(semantic_prediction_logits, 0).numpy(), torch.cat(semantic_labels, 0).numpy()
     offset_predictions, offset_labels = torch.cat(offset_predictions, 0).numpy(), torch.cat(offset_labels, 0).numpy()
-    coords, instance_labels, backbone_feats = torch.cat(coords, 0).numpy(), torch.cat(instance_labels).numpy(), torch.cat(backbone_feats, 0).numpy()
+    coords, instance_labels = torch.cat(coords, 0).numpy(), torch.cat(instance_labels).numpy()
+    backbone_feats = torch.cat(backbone_feats, 0).numpy() if collect_backbone_feats else None
     return semantic_prediction_logits, semantic_labels, offset_predictions, offset_labels, coords, instance_labels, backbone_feats, input_feats
 
 def ensemble(coords, semantic_scores, semantic_labels, offset_predictions, offset_labels,
              instance_labels, feats, input_feats, logger=None):
     logger.info('ensembling start...')
-    feats_col_names = [f'feats{i}' for i in range(feats.shape[1])]
-    feats = pd.DataFrame(feats, columns=feats_col_names)
+    feats_col_names = []
+    if feats is not None:
+        feats_col_names = [f'feats{i}' for i in range(feats.shape[1])]
+        feats = pd.DataFrame(feats, columns=feats_col_names)
     
     logger.info('ensembling 1...')
     input_feats_col_names = [f'input_feats{i}' for i in range(input_feats.shape[1])]
@@ -140,14 +145,17 @@ def ensemble(coords, semantic_scores, semantic_labels, offset_predictions, offse
     offset_labels = pd.DataFrame(offset_labels, columns=['offset_lab1', 'offset_lab2', 'offset_lab3'])
     instance_labels = pd.DataFrame(instance_labels.reshape(-1, 1), columns=['instance_labels'])
 
-    logger.info(f"[Debug] feats.shape={feats.shape}, input_feats.shape={input_feats.shape}")
+    logger.info(f"[Debug] feats.shape={None if feats is None else feats.shape}, input_feats.shape={input_feats.shape}")
     logger.info(f"[Debug] coords.shape={coords.shape}, semantic_scores.shape={semantic_scores.shape}")
     logger.info(f"[Debug] semantic_labels.shape={semantic_labels.shape}, offset_predictions.shape={offset_predictions.shape}")
     logger.info(f"[Debug] offset_labels.shape={offset_labels.shape}, instance_labels.shape={instance_labels.shape}")
 
     logger.info('ensembling 3...')
-    df = pd.concat([coords, semantic_scores, semantic_labels, offset_predictions,
-                    offset_labels, instance_labels, feats, input_feats], axis=1)
+    frames = [coords, semantic_scores, semantic_labels, offset_predictions,
+              offset_labels, instance_labels, input_feats]
+    if feats is not None:
+        frames.append(feats)
+    df = pd.concat(frames, axis=1)
 
     logger.info('ensembling 4...')
     df = df.round({'x': 2, 'y': 2, 'z': 2})
@@ -164,14 +172,14 @@ def ensemble(coords, semantic_scores, semantic_labels, offset_predictions, offse
     offset_predictions = grouped[['offset_pred1', 'offset_pred2', 'offset_pred3']].to_numpy().astype('float32')
     offset_labels = grouped[['offset_lab1', 'offset_lab2', 'offset_lab3']].to_numpy().astype('float32')
     instance_labels = grouped[['instance_labels']].to_numpy().astype('int64').flatten()
-    feats = grouped[feats_col_names].to_numpy().astype('float32')
+    feats = grouped[feats_col_names].to_numpy().astype('float32') if feats_col_names else None
     input_feats = grouped[input_feats_col_names].to_numpy().astype('float32')
 
     logger.info('ensembling 6...')
 
     logger.info(f"[Debug] coords.shape={coords.shape}, semantic_scores.shape={semantic_scores.shape}")
     logger.info(f"[Debug] semantic_labels.shape={semantic_labels.shape}, offset_predictions.shape={offset_predictions.shape}, offset_labels.shape={offset_labels.shape}")
-    logger.info(f"[Debug] instance_labels.shape={instance_labels.shape}, feats.shape={feats.shape}, input_feats.shape={input_feats.shape}")
+    logger.info(f"[Debug] instance_labels.shape={instance_labels.shape}, feats.shape={None if feats is None else feats.shape}, input_feats.shape={input_feats.shape}")
 
     return coords, semantic_scores, semantic_labels, offset_predictions, offset_labels, instance_labels, feats, input_feats
 
@@ -376,8 +384,8 @@ def save_data(data, save_format, save_name, save_folder, use_offset=True):
         # get points and labels
         assert data.shape[1] == 4
         points = data[:, :3]
-        labels = data[:, 3]
-        classification = np.ones_like(labels)
+        labels = data[:, 3].astype(np.uint32)
+        classification = np.ones(len(labels), dtype=np.uint8)
         classification[labels == 0] = 2 # terrain according to For-Instance labeling convention (https://zenodo.org/records/8287792)
         classification[labels != 0] = 4 # stem according to For-Instance labeling convention (https://zenodo.org/records/8287792)
 

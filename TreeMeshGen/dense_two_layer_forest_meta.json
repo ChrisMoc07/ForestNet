@@ -1,0 +1,2221 @@
+{
+  "width": 30.0,
+  "length": 30.0,
+  "random_seed": 20260427,
+  "tree_id_policy": "global_by_export_order",
+  "output_obj": "dense_two_layer_forest.obj",
+  "trees": [
+    {
+      "tree_id": 0,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 0,
+      "group_name": "layer_01_overstory_tree_0000",
+      "height": 13.27628782450857,
+      "dbh": 0.2569183377083038,
+      "position": {
+        "x": 1.5287733727679276,
+        "y": 23.948227938592314,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 1,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 1,
+      "group_name": "layer_01_overstory_tree_0001",
+      "height": 13.925992151631249,
+      "dbh": 0.2759081230996404,
+      "position": {
+        "x": 19.246125827815714,
+        "y": 17.156447094359336,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 2,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 2,
+      "group_name": "layer_01_overstory_tree_0002",
+      "height": 11.02820596779349,
+      "dbh": 0.19477746065674265,
+      "position": {
+        "x": 26.56798728095376,
+        "y": 17.78836814239685,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 3,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 3,
+      "group_name": "layer_01_overstory_tree_0003",
+      "height": 16.62596065260838,
+      "dbh": 0.3594438500785569,
+      "position": {
+        "x": 11.807434147845855,
+        "y": 7.455971297295262,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 4,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 4,
+      "group_name": "layer_01_overstory_tree_0004",
+      "height": 13.831348876943139,
+      "dbh": 0.27311413225910164,
+      "position": {
+        "x": 2.857558068512467,
+        "y": 14.880785222765056,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 5,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 5,
+      "group_name": "layer_01_overstory_tree_0005",
+      "height": 12.665630807759925,
+      "dbh": 0.2394820473028128,
+      "position": {
+        "x": 26.027043689268243,
+        "y": 11.86186573711883,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 6,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 6,
+      "group_name": "layer_01_overstory_tree_0006",
+      "height": 16.998811540998044,
+      "dbh": 0.3715411271739701,
+      "position": {
+        "x": 19.52330613203707,
+        "y": 5.473466987225866,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 7,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 7,
+      "group_name": "layer_01_overstory_tree_0007",
+      "height": 10.478534879873106,
+      "dbh": 0.18046706092733794,
+      "position": {
+        "x": 7.035759618561933,
+        "y": 28.90495338213566,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 8,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 8,
+      "group_name": "layer_01_overstory_tree_0008",
+      "height": 15.303573182852054,
+      "dbh": 0.3176207106916662,
+      "position": {
+        "x": 29.93650329744371,
+        "y": 9.070569528904818,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 9,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 9,
+      "group_name": "layer_01_overstory_tree_0009",
+      "height": 13.355623726434981,
+      "dbh": 0.25921317245772996,
+      "position": {
+        "x": 2.539343365093588,
+        "y": 0.9073188784672448,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 10,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 10,
+      "group_name": "layer_01_overstory_tree_0010",
+      "height": 14.2885996607599,
+      "dbh": 0.286699186289736,
+      "position": {
+        "x": 19.865920351889102,
+        "y": 10.233209464031939,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 11,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 11,
+      "group_name": "layer_01_overstory_tree_0011",
+      "height": 13.39215846410484,
+      "dbh": 0.2602722223564119,
+      "position": {
+        "x": 28.44928218287761,
+        "y": 28.110261959057453,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 12,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 12,
+      "group_name": "layer_01_overstory_tree_0012",
+      "height": 11.394929781648939,
+      "dbh": 0.2045233303090305,
+      "position": {
+        "x": 0.40184945980119235,
+        "y": 5.98078600107955,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 13,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 13,
+      "group_name": "layer_01_overstory_tree_0013",
+      "height": 12.903895880046004,
+      "dbh": 0.24623716218081018,
+      "position": {
+        "x": 22.056495621216783,
+        "y": 27.051411710445386,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 14,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 14,
+      "group_name": "layer_01_overstory_tree_0014",
+      "height": 14.307395154124311,
+      "dbh": 0.2872622484645554,
+      "position": {
+        "x": 29.38852812615813,
+        "y": 2.768073977839193,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 15,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 15,
+      "group_name": "layer_01_overstory_tree_0015",
+      "height": 14.519729623164176,
+      "dbh": 0.29364847204297034,
+      "position": {
+        "x": 11.636898826241097,
+        "y": 27.02659322460478,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 16,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 16,
+      "group_name": "layer_01_overstory_tree_0016",
+      "height": 16.269388137809003,
+      "dbh": 0.3479990275510931,
+      "position": {
+        "x": 21.678281398301383,
+        "y": 1.0139936389521698,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 17,
+      "layer_id": 1,
+      "layer_name": "overstory",
+      "layer_tree_index": 17,
+      "group_name": "layer_01_overstory_tree_0017",
+      "height": 12.786332357278283,
+      "dbh": 0.24289633882704856,
+      "position": {
+        "x": 17.071719730637174,
+        "y": 26.792903297823997,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 18,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 0,
+      "group_name": "layer_02_understory_tree_0000",
+      "height": 3.219071969652387,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.4455598702819987,
+        "y": 27.194164034689315,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 19,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 1,
+      "group_name": "layer_02_understory_tree_0001",
+      "height": 2.722436256810456,
+      "dbh": 0.06,
+      "position": {
+        "x": 18.801504510159425,
+        "y": 29.98688834309299,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 20,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 2,
+      "group_name": "layer_02_understory_tree_0002",
+      "height": 3.1239386761980246,
+      "dbh": 0.06,
+      "position": {
+        "x": 5.588684413778628,
+        "y": 7.627103140989852,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 21,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 3,
+      "group_name": "layer_02_understory_tree_0003",
+      "height": 2.525254523161764,
+      "dbh": 0.06,
+      "position": {
+        "x": 23.72924021048728,
+        "y": 24.06575339965821,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 22,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 4,
+      "group_name": "layer_02_understory_tree_0004",
+      "height": 2.6471697401150496,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.403160292836073,
+        "y": 13.16282357727518,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 23,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 5,
+      "group_name": "layer_02_understory_tree_0005",
+      "height": 2.2048292214732985,
+      "dbh": 0.06,
+      "position": {
+        "x": 1.1261977863555994,
+        "y": 12.312382995307324,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 24,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 6,
+      "group_name": "layer_02_understory_tree_0006",
+      "height": 3.0874889386455253,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.901659954416925,
+        "y": 10.571849784679099,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 25,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 7,
+      "group_name": "layer_02_understory_tree_0007",
+      "height": 3.6181890247518473,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.81860421980208,
+        "y": 25.65550757287776,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 26,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 8,
+      "group_name": "layer_02_understory_tree_0008",
+      "height": 2.188706286612524,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.6242992458216525,
+        "y": 19.56217611673966,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 27,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 9,
+      "group_name": "layer_02_understory_tree_0009",
+      "height": 2.244983450610826,
+      "dbh": 0.06,
+      "position": {
+        "x": 24.54131609650844,
+        "y": 29.15384980424098,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 28,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 10,
+      "group_name": "layer_02_understory_tree_0010",
+      "height": 2.161591029651673,
+      "dbh": 0.06,
+      "position": {
+        "x": 5.12541634066419,
+        "y": 15.925378145480366,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 29,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 11,
+      "group_name": "layer_02_understory_tree_0011",
+      "height": 3.5895782653889072,
+      "dbh": 0.06,
+      "position": {
+        "x": 14.624145337435849,
+        "y": 3.4895031004817936,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 30,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 12,
+      "group_name": "layer_02_understory_tree_0012",
+      "height": 2.3942773483825595,
+      "dbh": 0.06,
+      "position": {
+        "x": 1.2858074084771587,
+        "y": 13.562608316722919,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 31,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 13,
+      "group_name": "layer_02_understory_tree_0013",
+      "height": 2.9952220151440616,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.132106673165138,
+        "y": 5.927719480058298,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 32,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 14,
+      "group_name": "layer_02_understory_tree_0014",
+      "height": 2.906548847654909,
+      "dbh": 0.06,
+      "position": {
+        "x": 5.154267455349756,
+        "y": 14.317594137332145,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 33,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 15,
+      "group_name": "layer_02_understory_tree_0015",
+      "height": 2.7251144226572825,
+      "dbh": 0.06,
+      "position": {
+        "x": 20.494067487109795,
+        "y": 4.246961181667304,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 34,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 16,
+      "group_name": "layer_02_understory_tree_0016",
+      "height": 3.019954077791242,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.71213688330536,
+        "y": 11.605891937702777,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 35,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 17,
+      "group_name": "layer_02_understory_tree_0017",
+      "height": 2.9396831733811353,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.922670481946806,
+        "y": 2.7129302762638394,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 36,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 18,
+      "group_name": "layer_02_understory_tree_0018",
+      "height": 3.2394667126437104,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.143856594481752,
+        "y": 17.478302965321856,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 37,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 19,
+      "group_name": "layer_02_understory_tree_0019",
+      "height": 2.679947925298304,
+      "dbh": 0.06,
+      "position": {
+        "x": 19.128433525082272,
+        "y": 1.943029610050584,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 38,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 20,
+      "group_name": "layer_02_understory_tree_0020",
+      "height": 2.769044265666204,
+      "dbh": 0.06,
+      "position": {
+        "x": 21.71943049215135,
+        "y": 0.13209927380824604,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 39,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 21,
+      "group_name": "layer_02_understory_tree_0021",
+      "height": 2.5212279840198715,
+      "dbh": 0.06,
+      "position": {
+        "x": 15.196861226466714,
+        "y": 29.165880819660075,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 40,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 22,
+      "group_name": "layer_02_understory_tree_0022",
+      "height": 2.3293424352906036,
+      "dbh": 0.06,
+      "position": {
+        "x": 7.150609045455941,
+        "y": 11.733807612856197,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 41,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 23,
+      "group_name": "layer_02_understory_tree_0023",
+      "height": 4.0351885344815415,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.027755758847162,
+        "y": 4.892195648030491,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 42,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 24,
+      "group_name": "layer_02_understory_tree_0024",
+      "height": 3.0540561884889623,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.1547493950502634,
+        "y": 11.346562839785744,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 43,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 25,
+      "group_name": "layer_02_understory_tree_0025",
+      "height": 2.2163997084974625,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.832863174741956,
+        "y": 25.757665000200895,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 44,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 26,
+      "group_name": "layer_02_understory_tree_0026",
+      "height": 3.8290245094146247,
+      "dbh": 0.06,
+      "position": {
+        "x": 12.816249889721403,
+        "y": 0.03785997379485817,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 45,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 27,
+      "group_name": "layer_02_understory_tree_0027",
+      "height": 2.690085511977871,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.919183764856796,
+        "y": 4.282114710242103,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 46,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 28,
+      "group_name": "layer_02_understory_tree_0028",
+      "height": 2.503585521568386,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.129713606379372,
+        "y": 29.627905275479296,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 47,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 29,
+      "group_name": "layer_02_understory_tree_0029",
+      "height": 2.4981877959687013,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.254598323510525,
+        "y": 15.641536524476505,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 48,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 30,
+      "group_name": "layer_02_understory_tree_0030",
+      "height": 2.3052606115713163,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.14869261893479,
+        "y": 27.0256528705634,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 49,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 31,
+      "group_name": "layer_02_understory_tree_0031",
+      "height": 2.3039368099576065,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.167375323033635,
+        "y": 17.697377824303633,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 50,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 32,
+      "group_name": "layer_02_understory_tree_0032",
+      "height": 2.935628886874136,
+      "dbh": 0.06,
+      "position": {
+        "x": 2.767961685091546,
+        "y": 29.16346462283251,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 51,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 33,
+      "group_name": "layer_02_understory_tree_0033",
+      "height": 2.900832592867548,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.013694244537609812,
+        "y": 19.94207470511586,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 52,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 34,
+      "group_name": "layer_02_understory_tree_0034",
+      "height": 2.8541118893022417,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.447606655535221,
+        "y": 7.839636861129891,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 53,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 35,
+      "group_name": "layer_02_understory_tree_0035",
+      "height": 2.303935751840361,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.791762333937065,
+        "y": 19.97985757141948,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 54,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 36,
+      "group_name": "layer_02_understory_tree_0036",
+      "height": 3.2181223564755634,
+      "dbh": 0.06,
+      "position": {
+        "x": 6.651410156168809,
+        "y": 18.521435052538678,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 55,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 37,
+      "group_name": "layer_02_understory_tree_0037",
+      "height": 3.3229955745155375,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.515810318919737,
+        "y": 14.977328548987362,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 56,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 38,
+      "group_name": "layer_02_understory_tree_0038",
+      "height": 3.029373602203399,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.96911578781326,
+        "y": 3.05553220920861,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 57,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 39,
+      "group_name": "layer_02_understory_tree_0039",
+      "height": 2.5600826980393974,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.594450534188436,
+        "y": 1.420053205659435,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 58,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 40,
+      "group_name": "layer_02_understory_tree_0040",
+      "height": 3.033626671338509,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.3182084158147873,
+        "y": 2.4601043377740996,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 59,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 41,
+      "group_name": "layer_02_understory_tree_0041",
+      "height": 3.4656854335079434,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.383228304599028,
+        "y": 17.617081531867647,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 60,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 42,
+      "group_name": "layer_02_understory_tree_0042",
+      "height": 3.384151541997317,
+      "dbh": 0.06,
+      "position": {
+        "x": 24.563305213398237,
+        "y": 4.085058203314298,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 61,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 43,
+      "group_name": "layer_02_understory_tree_0043",
+      "height": 2.317054352833317,
+      "dbh": 0.06,
+      "position": {
+        "x": 24.23961256412296,
+        "y": 19.192922783235932,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 62,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 44,
+      "group_name": "layer_02_understory_tree_0044",
+      "height": 2.648278469462759,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.78544487830048,
+        "y": 23.876151055902298,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 63,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 45,
+      "group_name": "layer_02_understory_tree_0045",
+      "height": 2.1763352904145283,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.086895519603182,
+        "y": 11.5658613988472,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 64,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 46,
+      "group_name": "layer_02_understory_tree_0046",
+      "height": 3.602881935907276,
+      "dbh": 0.06,
+      "position": {
+        "x": 5.635800703508089,
+        "y": 28.891912029409696,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 65,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 47,
+      "group_name": "layer_02_understory_tree_0047",
+      "height": 2.800197564836558,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.750593037972816,
+        "y": 21.988039357578536,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 66,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 48,
+      "group_name": "layer_02_understory_tree_0048",
+      "height": 3.048372616431413,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.580677353752842,
+        "y": 10.602931901334472,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 67,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 49,
+      "group_name": "layer_02_understory_tree_0049",
+      "height": 2.5598224862162606,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.144107527875672,
+        "y": 11.421438353674997,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 68,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 50,
+      "group_name": "layer_02_understory_tree_0050",
+      "height": 2.664301546544748,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.579583168211698,
+        "y": 9.035006024156797,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 69,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 51,
+      "group_name": "layer_02_understory_tree_0051",
+      "height": 3.554391095326123,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.997525379941543,
+        "y": 14.418065179169012,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 70,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 52,
+      "group_name": "layer_02_understory_tree_0052",
+      "height": 3.030378565880865,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.534030980986108,
+        "y": 0.23945081511865918,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 71,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 53,
+      "group_name": "layer_02_understory_tree_0053",
+      "height": 2.7567231086629014,
+      "dbh": 0.06,
+      "position": {
+        "x": 26.893771846509694,
+        "y": 10.635848869530802,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 72,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 54,
+      "group_name": "layer_02_understory_tree_0054",
+      "height": 2.1095478503605882,
+      "dbh": 0.06,
+      "position": {
+        "x": 22.565018870940225,
+        "y": 16.066337301501214,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 73,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 55,
+      "group_name": "layer_02_understory_tree_0055",
+      "height": 2.2481142800553564,
+      "dbh": 0.06,
+      "position": {
+        "x": 20.01951107425751,
+        "y": 27.722309567981487,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 74,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 56,
+      "group_name": "layer_02_understory_tree_0056",
+      "height": 2.651274584608496,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.819978758056273,
+        "y": 21.481938352515126,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 75,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 57,
+      "group_name": "layer_02_understory_tree_0057",
+      "height": 2.884677220504657,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.018574519084374,
+        "y": 27.51086275841733,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 76,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 58,
+      "group_name": "layer_02_understory_tree_0058",
+      "height": 3.2456931522501558,
+      "dbh": 0.06,
+      "position": {
+        "x": 20.120754409092605,
+        "y": 26.942419503840767,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 77,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 59,
+      "group_name": "layer_02_understory_tree_0059",
+      "height": 2.8483667129709525,
+      "dbh": 0.06,
+      "position": {
+        "x": 22.770376561310584,
+        "y": 16.781823774751825,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 78,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 60,
+      "group_name": "layer_02_understory_tree_0060",
+      "height": 2.827278094504461,
+      "dbh": 0.06,
+      "position": {
+        "x": 14.296411232730676,
+        "y": 12.994493533367567,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 79,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 61,
+      "group_name": "layer_02_understory_tree_0061",
+      "height": 2.6632541971290404,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.639061899044332,
+        "y": 17.689479853682684,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 80,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 62,
+      "group_name": "layer_02_understory_tree_0062",
+      "height": 2.3974406391715615,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.808896534211145,
+        "y": 26.62680958537989,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 81,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 63,
+      "group_name": "layer_02_understory_tree_0063",
+      "height": 2.490312356443778,
+      "dbh": 0.06,
+      "position": {
+        "x": 2.8696280903949543,
+        "y": 7.374353231409256,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 82,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 64,
+      "group_name": "layer_02_understory_tree_0064",
+      "height": 2.6631285086968295,
+      "dbh": 0.06,
+      "position": {
+        "x": 15.017604459849284,
+        "y": 8.02080685470527,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 83,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 65,
+      "group_name": "layer_02_understory_tree_0065",
+      "height": 2.73545725255486,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.314196233749403,
+        "y": 27.951204547752354,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 84,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 66,
+      "group_name": "layer_02_understory_tree_0066",
+      "height": 2.839941256110148,
+      "dbh": 0.06,
+      "position": {
+        "x": 26.188537061627777,
+        "y": 3.5378581025808753,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 85,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 67,
+      "group_name": "layer_02_understory_tree_0067",
+      "height": 2.0698834020957264,
+      "dbh": 0.06,
+      "position": {
+        "x": 1.4846829188097588,
+        "y": 8.398021911125879,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 86,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 68,
+      "group_name": "layer_02_understory_tree_0068",
+      "height": 2.0927227646998885,
+      "dbh": 0.06,
+      "position": {
+        "x": 18.42526405488895,
+        "y": 25.144882037803566,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 87,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 69,
+      "group_name": "layer_02_understory_tree_0069",
+      "height": 2.5692441643048727,
+      "dbh": 0.06,
+      "position": {
+        "x": 21.217457761743674,
+        "y": 22.423366000920836,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 88,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 70,
+      "group_name": "layer_02_understory_tree_0070",
+      "height": 2.8782111120361016,
+      "dbh": 0.06,
+      "position": {
+        "x": 1.9462767077423782,
+        "y": 21.60072222903985,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 89,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 71,
+      "group_name": "layer_02_understory_tree_0071",
+      "height": 2.4430618155453345,
+      "dbh": 0.06,
+      "position": {
+        "x": 15.597062045625991,
+        "y": 15.386982833996186,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 90,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 72,
+      "group_name": "layer_02_understory_tree_0072",
+      "height": 2.7892682215438507,
+      "dbh": 0.06,
+      "position": {
+        "x": 8.186336187820103,
+        "y": 5.684353066386061,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 91,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 73,
+      "group_name": "layer_02_understory_tree_0073",
+      "height": 1.9522932439426,
+      "dbh": 0.06,
+      "position": {
+        "x": 7.442448900957912,
+        "y": 17.3055593670204,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 92,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 74,
+      "group_name": "layer_02_understory_tree_0074",
+      "height": 2.5633568234687036,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.056308787084166,
+        "y": 28.655814769296974,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 93,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 75,
+      "group_name": "layer_02_understory_tree_0075",
+      "height": 2.8285458069967846,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.321539693033502,
+        "y": 23.123063619452687,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 94,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 76,
+      "group_name": "layer_02_understory_tree_0076",
+      "height": 2.6939611937025845,
+      "dbh": 0.06,
+      "position": {
+        "x": 18.731000676146834,
+        "y": 4.506511576452593,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 95,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 77,
+      "group_name": "layer_02_understory_tree_0077",
+      "height": 3.0585963824586537,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.195424655693433,
+        "y": 6.976159886699721,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 96,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 78,
+      "group_name": "layer_02_understory_tree_0078",
+      "height": 3.082211861199279,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.726053880434865,
+        "y": 7.633760253675469,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 97,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 79,
+      "group_name": "layer_02_understory_tree_0079",
+      "height": 1.9797715225032513,
+      "dbh": 0.06,
+      "position": {
+        "x": 19.78339707711137,
+        "y": 24.78514126936654,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 98,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 80,
+      "group_name": "layer_02_understory_tree_0080",
+      "height": 2.6007681466939734,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.727933467397927,
+        "y": 9.792114230417505,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 99,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 81,
+      "group_name": "layer_02_understory_tree_0081",
+      "height": 3.2640185375991257,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.223259930947961,
+        "y": 0.4704388201330556,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 100,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 82,
+      "group_name": "layer_02_understory_tree_0082",
+      "height": 2.1727830883236634,
+      "dbh": 0.06,
+      "position": {
+        "x": 25.11357464490936,
+        "y": 13.308217645095866,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 101,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 83,
+      "group_name": "layer_02_understory_tree_0083",
+      "height": 3.712872849870898,
+      "dbh": 0.06,
+      "position": {
+        "x": 28.32253077136784,
+        "y": 1.8445229085095327,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 102,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 84,
+      "group_name": "layer_02_understory_tree_0084",
+      "height": 3.3841040578289374,
+      "dbh": 0.06,
+      "position": {
+        "x": 2.8216191328968465,
+        "y": 8.350955466977254,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 103,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 85,
+      "group_name": "layer_02_understory_tree_0085",
+      "height": 2.7703114920895686,
+      "dbh": 0.06,
+      "position": {
+        "x": 24.583388095651095,
+        "y": 26.4776567318946,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 104,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 86,
+      "group_name": "layer_02_understory_tree_0086",
+      "height": 2.576619108212546,
+      "dbh": 0.06,
+      "position": {
+        "x": 2.2787445562931685,
+        "y": 6.050211899444298,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 105,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 87,
+      "group_name": "layer_02_understory_tree_0087",
+      "height": 2.514043434265284,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.658568100098873,
+        "y": 24.992123966618976,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 106,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 88,
+      "group_name": "layer_02_understory_tree_0088",
+      "height": 2.352854151380805,
+      "dbh": 0.06,
+      "position": {
+        "x": 25.497522651488172,
+        "y": 5.387162120177359,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 107,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 89,
+      "group_name": "layer_02_understory_tree_0089",
+      "height": 2.9843423789188037,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.171876045273271,
+        "y": 13.26723546158518,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 108,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 90,
+      "group_name": "layer_02_understory_tree_0090",
+      "height": 3.128172076928475,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.178758905962945,
+        "y": 6.661232193867878,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 109,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 91,
+      "group_name": "layer_02_understory_tree_0091",
+      "height": 2.779197144744388,
+      "dbh": 0.06,
+      "position": {
+        "x": 10.844895132725128,
+        "y": 22.095538481346154,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 110,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 92,
+      "group_name": "layer_02_understory_tree_0092",
+      "height": 3.2426757789749883,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.46534278257685,
+        "y": 17.982576096284497,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 111,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 93,
+      "group_name": "layer_02_understory_tree_0093",
+      "height": 2.3628289277805625,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.27286342621806625,
+        "y": 25.23861964675606,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 112,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 94,
+      "group_name": "layer_02_understory_tree_0094",
+      "height": 2.1543866644813807,
+      "dbh": 0.06,
+      "position": {
+        "x": 20.031777220321295,
+        "y": 18.895248519396016,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 113,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 95,
+      "group_name": "layer_02_understory_tree_0095",
+      "height": 3.198192379131443,
+      "dbh": 0.06,
+      "position": {
+        "x": 25.055311408718776,
+        "y": 25.070039138116876,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 114,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 96,
+      "group_name": "layer_02_understory_tree_0096",
+      "height": 2.7756225966517816,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.586734911188707,
+        "y": 19.23853426879733,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 115,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 97,
+      "group_name": "layer_02_understory_tree_0097",
+      "height": 2.361701609301671,
+      "dbh": 0.06,
+      "position": {
+        "x": 18.48887648336774,
+        "y": 29.145175778761956,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 116,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 98,
+      "group_name": "layer_02_understory_tree_0098",
+      "height": 2.1708553078317148,
+      "dbh": 0.06,
+      "position": {
+        "x": 6.777540968432972,
+        "y": 3.2835888494846346,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 117,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 99,
+      "group_name": "layer_02_understory_tree_0099",
+      "height": 2.284539293422739,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.727434902692922,
+        "y": 9.068297538569944,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 118,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 100,
+      "group_name": "layer_02_understory_tree_0100",
+      "height": 3.0939029798593003,
+      "dbh": 0.06,
+      "position": {
+        "x": 10.574244465391958,
+        "y": 17.965690209057197,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 119,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 101,
+      "group_name": "layer_02_understory_tree_0101",
+      "height": 3.2484223590041785,
+      "dbh": 0.06,
+      "position": {
+        "x": 19.111850305817885,
+        "y": 21.82339151314417,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 120,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 102,
+      "group_name": "layer_02_understory_tree_0102",
+      "height": 2.5119933109661066,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.8421697183459536,
+        "y": 22.29898656015575,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 121,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 103,
+      "group_name": "layer_02_understory_tree_0103",
+      "height": 2.5005340981487882,
+      "dbh": 0.06,
+      "position": {
+        "x": 12.23830419132608,
+        "y": 25.07373812714424,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 122,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 104,
+      "group_name": "layer_02_understory_tree_0104",
+      "height": 3.0361797311551535,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.285912466934702,
+        "y": 6.203072536741576,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 123,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 105,
+      "group_name": "layer_02_understory_tree_0105",
+      "height": 3.2487195873508448,
+      "dbh": 0.06,
+      "position": {
+        "x": 13.764615652227578,
+        "y": 5.6881886011458205,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 124,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 106,
+      "group_name": "layer_02_understory_tree_0106",
+      "height": 2.821531968805008,
+      "dbh": 0.06,
+      "position": {
+        "x": 6.397269087415111,
+        "y": 20.13064014018663,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 125,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 107,
+      "group_name": "layer_02_understory_tree_0107",
+      "height": 2.122353356156025,
+      "dbh": 0.06,
+      "position": {
+        "x": 15.22540369972203,
+        "y": 17.309194324007432,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 126,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 108,
+      "group_name": "layer_02_understory_tree_0108",
+      "height": 2.383210958628146,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.59996327432307,
+        "y": 1.3185825332704126,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 127,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 109,
+      "group_name": "layer_02_understory_tree_0109",
+      "height": 3.9770228841980217,
+      "dbh": 0.06,
+      "position": {
+        "x": 15.241094707781963,
+        "y": 21.12008452053304,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 128,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 110,
+      "group_name": "layer_02_understory_tree_0110",
+      "height": 3.473814343086583,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.152874254062056,
+        "y": 13.292555107940313,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 129,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 111,
+      "group_name": "layer_02_understory_tree_0111",
+      "height": 3.539660014962691,
+      "dbh": 0.06,
+      "position": {
+        "x": 4.325886438937097,
+        "y": 2.7930807560006485,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 130,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 112,
+      "group_name": "layer_02_understory_tree_0112",
+      "height": 2.5566588543077566,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.16894202679578751,
+        "y": 1.3046652952835869,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 131,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 113,
+      "group_name": "layer_02_understory_tree_0113",
+      "height": 3.512154413355926,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.318569758071348,
+        "y": 21.16310664815446,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 132,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 114,
+      "group_name": "layer_02_understory_tree_0114",
+      "height": 2.0863782759969216,
+      "dbh": 0.06,
+      "position": {
+        "x": 5.499232689873633,
+        "y": 19.64568724574391,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 133,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 115,
+      "group_name": "layer_02_understory_tree_0115",
+      "height": 3.4687330362152604,
+      "dbh": 0.06,
+      "position": {
+        "x": 14.924726032153758,
+        "y": 10.842177664139145,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 134,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 116,
+      "group_name": "layer_02_understory_tree_0116",
+      "height": 2.893122869917301,
+      "dbh": 0.06,
+      "position": {
+        "x": 11.335369833626144,
+        "y": 15.002847808639629,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 135,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 117,
+      "group_name": "layer_02_understory_tree_0117",
+      "height": 2.929591189981267,
+      "dbh": 0.06,
+      "position": {
+        "x": 21.79372262923118,
+        "y": 5.040423869643439,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 136,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 118,
+      "group_name": "layer_02_understory_tree_0118",
+      "height": 2.2352776817205062,
+      "dbh": 0.06,
+      "position": {
+        "x": 1.5735778126730682,
+        "y": 25.160620048500515,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 137,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 119,
+      "group_name": "layer_02_understory_tree_0119",
+      "height": 3.057499446201087,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.24889363295555356,
+        "y": 10.292966323475767,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 138,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 120,
+      "group_name": "layer_02_understory_tree_0120",
+      "height": 2.74597904004201,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.5587022921608609,
+        "y": 0.13812978584546887,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 139,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 121,
+      "group_name": "layer_02_understory_tree_0121",
+      "height": 2.271363717877261,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.6649695057261535,
+        "y": 28.137945135743823,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 140,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 122,
+      "group_name": "layer_02_understory_tree_0122",
+      "height": 2.9876212195990024,
+      "dbh": 0.06,
+      "position": {
+        "x": 25.14371289786446,
+        "y": 21.776848599812745,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 141,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 123,
+      "group_name": "layer_02_understory_tree_0123",
+      "height": 2.6427029407584994,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.818800315012933,
+        "y": 1.0334678550463905,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 142,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 124,
+      "group_name": "layer_02_understory_tree_0124",
+      "height": 2.720220259724243,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.18276937831717,
+        "y": 5.534293775573218,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 143,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 125,
+      "group_name": "layer_02_understory_tree_0125",
+      "height": 3.2495325368902233,
+      "dbh": 0.06,
+      "position": {
+        "x": 27.980224516199552,
+        "y": 25.840302957184264,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 144,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 126,
+      "group_name": "layer_02_understory_tree_0126",
+      "height": 2.09883172597313,
+      "dbh": 0.06,
+      "position": {
+        "x": 3.0681002350913857,
+        "y": 23.983121958480286,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 145,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 127,
+      "group_name": "layer_02_understory_tree_0127",
+      "height": 2.2868665452955583,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.699783708681977,
+        "y": 7.231605268753847,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 146,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 128,
+      "group_name": "layer_02_understory_tree_0128",
+      "height": 3.0875359944444973,
+      "dbh": 0.06,
+      "position": {
+        "x": 21.09310778100886,
+        "y": 7.8690269775570645,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 147,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 129,
+      "group_name": "layer_02_understory_tree_0129",
+      "height": 3.4777942854730313,
+      "dbh": 0.06,
+      "position": {
+        "x": 16.2523878684564,
+        "y": 26.864664638233727,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 148,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 130,
+      "group_name": "layer_02_understory_tree_0130",
+      "height": 3.072351436455176,
+      "dbh": 0.06,
+      "position": {
+        "x": 0.8646311635044923,
+        "y": 1.3463650170991315,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 149,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 131,
+      "group_name": "layer_02_understory_tree_0131",
+      "height": 3.0125930232342113,
+      "dbh": 0.06,
+      "position": {
+        "x": 10.755982991191683,
+        "y": 11.999026135446085,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 150,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 132,
+      "group_name": "layer_02_understory_tree_0132",
+      "height": 2.620456028990379,
+      "dbh": 0.06,
+      "position": {
+        "x": 10.928480964325196,
+        "y": 9.071626240442436,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 151,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 133,
+      "group_name": "layer_02_understory_tree_0133",
+      "height": 2.1524313559823764,
+      "dbh": 0.06,
+      "position": {
+        "x": 17.535388505152653,
+        "y": 13.360200835070073,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 152,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 134,
+      "group_name": "layer_02_understory_tree_0134",
+      "height": 2.1101545847101186,
+      "dbh": 0.06,
+      "position": {
+        "x": 25.034682288685644,
+        "y": 12.36920057445957,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 153,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 135,
+      "group_name": "layer_02_understory_tree_0135",
+      "height": 2.486577124221447,
+      "dbh": 0.06,
+      "position": {
+        "x": 9.551369535822067,
+        "y": 26.703975921103407,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 154,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 136,
+      "group_name": "layer_02_understory_tree_0136",
+      "height": 2.2487825878765912,
+      "dbh": 0.06,
+      "position": {
+        "x": 23.54917925231544,
+        "y": 4.99914419448693,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 155,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 137,
+      "group_name": "layer_02_understory_tree_0137",
+      "height": 2.930247317205765,
+      "dbh": 0.06,
+      "position": {
+        "x": 28.904955814355272,
+        "y": 4.160936323766835,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 156,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 138,
+      "group_name": "layer_02_understory_tree_0138",
+      "height": 2.6232612138334646,
+      "dbh": 0.06,
+      "position": {
+        "x": 29.24270729981509,
+        "y": 16.763818900975267,
+        "z": 0
+      }
+    },
+    {
+      "tree_id": 157,
+      "layer_id": 2,
+      "layer_name": "understory",
+      "layer_tree_index": 139,
+      "group_name": "layer_02_understory_tree_0139",
+      "height": 3.1256823873663286,
+      "dbh": 0.06,
+      "position": {
+        "x": 6.375677299742878,
+        "y": 4.709365891625862,
+        "z": 0
+      }
+    }
+  ]
+}

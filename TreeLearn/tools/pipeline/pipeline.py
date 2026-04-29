@@ -67,7 +67,7 @@ def run_treelearn_pipeline(config, config_path=None):
     dataset = TreeDataset(**config.dataset_test, logger=logger)
     dataloader = build_dataloader(dataset, training=False, **config.dataloader)
     load_checkpoint(config.pretrain, logger, model)
-    pointwise_results = get_pointwise_preds(model, dataloader, config.model, logger)
+    pointwise_results = get_pointwise_preds(model, dataloader, config.model, logger, config.save_cfg.save_pointwise)
     semantic_prediction_logits, semantic_labels, offset_predictions, offset_labels, coords, instance_labels, backbone_feats, input_feats = pointwise_results
     del model
 

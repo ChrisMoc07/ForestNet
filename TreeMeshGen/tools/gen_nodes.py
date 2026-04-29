@@ -1,6 +1,5 @@
 import math
 import random
-import matplotlib.pyplot as plt  # 3D visualization library
 
 from tools.common import vec3
 
@@ -209,21 +208,16 @@ def _generate_branch_stepwise_allometric(
         # Compute dynamic branching probability based on current depth.
         branching_probability = _dynamic_branch_probability(parent_node.level, max_depth, distance_covered, total_length, base_branching_probability)
         
-        # Attempt sympodial switch only if current branch is main.
-        main_continuation_idx = -1
-        # Change: Sympodial branching can happen on any branch, not just main.
-        if '''is_main_branch''' and side_branches and random.random() < sympodial_chance:
-            # My comment: switch main branch to a randomly chosen side branch.
-            main_continuation_idx = random.randint(0, branch_count-1)
-        
         # Attempt to generate side branches.
-        # If at final node of current branch, enforce branching
         can_branch = random.random() < branching_probability or distance_covered + step_size >= bound_length
         if can_branch and distance_covered > 0.2*total_length:
-            if main_continuation_idx != -1: #sympodial switch happended
-                branch_count = random.randint(2, 3)  # Randomly choose number of side branches.
+            main_continuation_idx = -1
+            use_sympodial_switch = is_main_branch and side_branches and random.random() < sympodial_chance
+            if use_sympodial_switch:
+                branch_count = random.randint(2, 3)
+                main_continuation_idx = random.randint(0, branch_count - 1)
             else:
-                branch_count = random.randint(1, 3)  # Randomly choose number of side branches.
+                branch_count = random.randint(1, 3)
             
             for idx in range(branch_count):
                 # Calculate child branch radius using power-law scaling,

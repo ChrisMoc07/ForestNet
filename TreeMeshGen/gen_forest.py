@@ -1,9 +1,8 @@
+import json
 import math
 import random
 
-import matplotlib.pyplot as plt
 import numpy as np
-from mpl_toolkits.mplot3d import Axes3D
 
 from tools.common import process_config, vec3
 from tools.gen_mesh import Mesh, generate_tree_mesh, export_meshes_to_obj
@@ -71,138 +70,247 @@ def _accumulate_limits(node: TreeNode, limits_dict):
         _accumulate_limits(child, limits_dict)
 
 
+def _required(config, key, owner):
+    if key not in config or config[key] is None:
+        raise ValueError(f"Missing {key} in {owner}.")
+    return config[key]
+
+
+def _safe_group_part(value):
+    text = str(value).strip().lower()
+    return "".join(ch if ch.isalnum() else "_" for ch in text).strip("_") or "layer"
+
+
+def _legacy_layer_config(forest_config):
+    layer = {
+        "name": forest_config.get("name", "forest"),
+        "layer_id": forest_config.get("layer_id", 1),
+        "group_name_style": "legacy",
+        "tree_config": forest_config.get("tree_config", {}),
+        "tree_count": forest_config.get("tree_count"),
+        "minimal_distance": forest_config.get("minimal_distance", 0.0),
+        "placement": forest_config.get("placement", {}),
+    }
+    for key in ("average_height", "variance_height", "height", "max_tries", "radial_segments"):
+        if key in forest_config:
+            layer[key] = forest_config[key]
+    return layer
+
+
+def _normalize_layer(raw_layer, layer_index):
+    name = str(raw_layer.get("name", f"layer_{layer_index + 1:02d}"))
+    layer = dict(raw_layer)
+    layer["name"] = name
+    layer["layer_id"] = int(layer.get("layer_id", layer_index + 1))
+    layer["group_name_style"] = layer.get("group_name_style", "layered")
+    layer["tree_config"] = dict(_required(layer, "tree_config", name))
+    layer["tree_count"] = int(_required(layer, "tree_count", name))
+    layer["minimal_distance"] = float(layer.get("minimal_distance", 0.0))
+
+    placement = dict(layer.get("placement", {}))
+    placement.setdefault("avoid_trunks_in_layers", [name])
+    layer["placement"] = placement
+
+    return layer
+
+
+def _normalize_forest_config(forest_config):
+    width = float(_required(forest_config, "width", "forest_config"))
+    length = float(_required(forest_config, "length", "forest_config"))
+    raw_layers = forest_config.get("layers")
+    if raw_layers is None:
+        raw_layers = [_legacy_layer_config(forest_config)]
+
+    return {
+        "width": width,
+        "length": length,
+        "random_seed": forest_config.get("random_seed"),
+        "output_obj": forest_config.get("output_obj", "test_forest.obj"),
+        "output_metadata": forest_config.get("output_metadata"),
+        "tree_id_policy": forest_config.get("tree_id_policy", "global_by_export_order"),
+        "cross_layer_minimal_distance": float(forest_config.get("cross_layer_minimal_distance", 0.0)),
+        "layers": [_normalize_layer(layer, idx) for idx, layer in enumerate(raw_layers)],
+    }
+
+
+def _xy_distance(a: vec3, b: vec3):
+    return math.hypot(a.x - b.x, a.y - b.y)
+
+
+def _trunk_min_distance(candidate_layer, target_layer_name, cross_layer_minimal_distance):
+    if target_layer_name == candidate_layer["name"]:
+        return candidate_layer["minimal_distance"]
+    return float(candidate_layer.get("cross_layer_minimal_distance", cross_layer_minimal_distance))
+
+
+def _can_place_trunk(candidate, candidate_layer, anchors_by_layer, cross_layer_minimal_distance):
+    for target_layer_name in candidate_layer["placement"].get("avoid_trunks_in_layers", []):
+        min_distance = _trunk_min_distance(candidate_layer, target_layer_name, cross_layer_minimal_distance)
+        anchors = anchors_by_layer.get(target_layer_name, [])
+        if any(_xy_distance(candidate, anchor) < min_distance for anchor in anchors):
+            return False
+    return True
+
+
+def _place_layer_trees(layer, width, length, anchors_by_layer, cross_layer_minimal_distance):
+    positions = []
+    attempts = 0
+    max_tries = int(layer.get("max_tries", max(layer["tree_count"] * 50, 1000)))
+
+    while len(positions) < layer["tree_count"] and attempts < max_tries:
+        attempts += 1
+        candidate = vec3(random.uniform(0, width), random.uniform(0, length), 0)
+        if _can_place_trunk(candidate, layer, anchors_by_layer, cross_layer_minimal_distance):
+            positions.append(candidate)
+            anchors_by_layer.setdefault(layer["name"], []).append(candidate)
+
+    return positions, attempts
+
+
+def _sample_tree_height(layer):
+    if "average_height" in layer:
+        return max(0.5, random.gauss(layer["average_height"], layer.get("variance_height", 1.0)))
+    return float(layer.get("height", layer["tree_config"].get("Height", 10.0)))
+
+
+def _tree_config_for_height(layer, height):
+    tree_config = dict(layer["tree_config"])
+    tree_config["Height"] = height
+    return process_config(tree_config)
+
+
+def _build_tree(tree_config, height):
+    starting_radius = tree_config.get("DBH", 0.5) / 2
+    tree = gen_tree(
+        starting_radius=starting_radius,
+        starting_direction=vec3(0, 0, 1),
+        total_length=height,
+        maximum_levels=tree_config.get("maximum_levels", 4),
+        branching_angle_limit=tree_config.get("Branching_Angle_Range:", (15, 45)),
+        step_size=tree_config.get("Step_Size", 1),
+        base_branching_probability=tree_config.get("Branching_Probability", 0.4),
+        curvature_range=tree_config.get("Curvature_Range", (0.0, 0.25)),
+        up_straightness=tree_config.get("Up_Straightness", 0.6),
+        radius_coefficient=tree_config.get("Radius_Coefficient", 0.5),
+        length_coefficient=tree_config.get("Length_Coefficient", 0.33),
+        sympodial_chance=tree_config.get("Sympodial_Chance", 0.3),
+        max_tree_height=height,
+        side_branch_decay=tree_config.get("Side_Branch_Decay", 1.2),
+    )
+    return tree, starting_radius
+
+
+def _group_name(layer, local_index):
+    if layer.get("group_name_style") == "legacy":
+        return f"tree_{local_index:04d}"
+    layer_id = layer["layer_id"]
+    layer_name = _safe_group_part(layer["name"])
+    return f"layer_{layer_id:02d}_{layer_name}_tree_{local_index:04d}"
+
+
+def _tree_metadata(tree_id, layer, local_index, group_name, position, height, dbh):
+    return {
+        "tree_id": tree_id,
+        "layer_id": layer["layer_id"],
+        "layer_name": layer["name"],
+        "layer_tree_index": local_index,
+        "group_name": group_name,
+        "height": height,
+        "dbh": dbh,
+        "position": {"x": position.x, "y": position.y, "z": position.z},
+    }
+
+
+def _write_metadata(path, normalized_config, tree_records):
+    metadata = {
+        "width": normalized_config["width"],
+        "length": normalized_config["length"],
+        "random_seed": normalized_config["random_seed"],
+        "tree_id_policy": normalized_config["tree_id_policy"],
+        "output_obj": normalized_config["output_obj"],
+        "trees": tree_records,
+    }
+    with open(path, "w") as f:
+        json.dump(metadata, f, indent=2)
+    return metadata
+
+
 def run_forest_simulation(forest_config):
     """Generate a forest of trees based on the given config."""
-    tree_config = forest_config.get("tree_config", {})
-    width = forest_config.get("width")
-    length = forest_config.get("length")
-    tree_count = forest_config.get("tree_count")
-    minimal_distance = forest_config.get("minimal_distance")
+    normalized_config = _normalize_forest_config(forest_config)
+    seed = normalized_config["random_seed"]
+    if seed is not None:
+        random.seed(seed)
 
     print("generating forest with config:")
     print(forest_config)
-
-    use_random_height = "average_height" in forest_config
-    if use_random_height:
-        avg_height = forest_config["average_height"]
-        var_height = forest_config.get("variance_height", 1.0)
-    else:
-        default_height = tree_config.get("Height", 10.0)
-
-    positions = []
-    max_tries = tree_count * 10
-    attempts = 0
-
     print("---starting generation---")
 
-    while len(positions) < tree_count and attempts < max_tries:
-        attempts += 1
-        x = random.uniform(0, width)
-        y = random.uniform(0, length)
-        candidate = vec3(x, y, 0)
-        too_close = any((candidate - p).length() < minimal_distance for p in positions)
-        if not too_close:
-            positions.append(candidate)
-
-    print(f"Actually placed {len(positions)} trees (requested {tree_count}).")
-
-    fig = plt.figure(figsize=(10, 8))
-    ax = fig.add_subplot(111, projection="3d")
-    ax.set_title("3D Forest Visualization")
-    ax.set_xlabel("X")
-    ax.set_ylabel("Y")
-    ax.set_zlabel("Z")
-
+    anchors_by_layer = {}
     limits = {"x": [], "y": [], "z": []}
     tree_meshes: list[tuple[str, Mesh]] = []
-    tree_gen_count = 0
+    tree_records = []
 
-    for i, pos in enumerate(positions):
-        if use_random_height:
-            h = max(0.5, random.gauss(avg_height, var_height))
-        else:
-            h = default_height
-
-        cur_tree_config = tree_config.copy()
-        cur_tree_config["Height"] = h
-        cur_tree_config = process_config(cur_tree_config)
-
-        starting_radius = cur_tree_config.get("DBH", 0.5) / 2
-        max_levels = cur_tree_config.get("maximum_levels", 4)
-        angle_limit = cur_tree_config.get("Branching_Angle_Range:", (15, 45))
-        up_straight = cur_tree_config.get("Up_Straightness", 0.6)
-        step_sz = cur_tree_config.get("Step_Size", 1)
-        branch_prob = cur_tree_config.get("Branching_Probability", 0.4)
-        curve_range = cur_tree_config.get("Curvature_Range", (0.0, 0.25))
-        rad_coeff = cur_tree_config.get("Radius_Coefficient", 0.5)
-        len_coeff = cur_tree_config.get("Length_Coefficient", 0.33)
-        sympodial_chance = cur_tree_config.get("Sympodial_Chance", 0.3)
-        side_branch_decay = cur_tree_config.get("Side_Branch_Decay", 1.2)
-
-        tree_gen_count += 1
-
-        tree = gen_tree(
-            starting_radius=starting_radius,
-            starting_direction=vec3(0, 0, 1),
-            total_length=h,
-            maximum_levels=max_levels,
-            branching_angle_limit=angle_limit,
-            step_size=step_sz,
-            base_branching_probability=branch_prob,
-            curvature_range=curve_range,
-            up_straightness=up_straight,
-            radius_coefficient=rad_coeff,
-            length_coefficient=len_coeff,
-            sympodial_chance=sympodial_chance,
-            max_tree_height=h,
-            side_branch_decay=side_branch_decay,
+    for layer in normalized_config["layers"]:
+        positions, attempts = _place_layer_trees(
+            layer,
+            normalized_config["width"],
+            normalized_config["length"],
+            anchors_by_layer,
+            normalized_config["cross_layer_minimal_distance"],
         )
+        print(f"Layer '{layer['name']}': placed {len(positions)}/{layer['tree_count']} trees in {attempts} attempts.")
 
-        print("generated tree with height ", h, " and starting radius ", starting_radius)
+        for local_index, position in enumerate(positions):
+            height = _sample_tree_height(layer)
+            tree_config = _tree_config_for_height(layer, height)
+            tree, starting_radius = _build_tree(tree_config, height)
+            _offset_tree_positions(tree, position)
+            _accumulate_limits(tree, limits)
 
-        _offset_tree_positions(tree, pos)
-        _accumulate_limits(tree, limits)
+            radial_segments = int(layer.get("radial_segments", 16))
+            tree_mesh = generate_tree_mesh(tree, radial_segments=radial_segments)
+            tree_id = len(tree_meshes)
+            group_name = _group_name(layer, local_index)
+            tree_meshes.append((group_name, tree_mesh))
+            tree_records.append(_tree_metadata(tree_id, layer, local_index, group_name, position, height, starting_radius * 2))
 
-        tree_mesh = generate_tree_mesh(tree, radial_segments=16)
+            if (tree_id + 1) % 5 == 0:
+                print("generated ", tree_id + 1, "trees")
 
-        print("built mesh with ", len(tree_mesh.vertices), " vertices and ", len(tree_mesh.faces), " faces")
+    if not tree_meshes:
+        print("No trees generated, abort.")
+        return None
 
-        tree_meshes.append((f"tree_{i:04d}", tree_mesh))
-
-        if tree_gen_count % 5 == 0:
-            print("generated ", tree_gen_count, "trees")
-
-    print("generated total of ", tree_gen_count, " trees")
+    print("generated total of ", len(tree_meshes), " trees")
 
     if limits["x"]:
         x_min, x_max = min(limits["x"]), max(limits["x"])
         y_min, y_max = min(limits["y"]), max(limits["y"])
         z_min, z_max = min(limits["z"]), max(limits["z"])
         max_range = max(x_max - x_min, y_max - y_min, z_max - z_min)
-        x_mid = (x_max + x_min) / 2
-        y_mid = (y_max + y_min) / 2
-        z_mid = (z_max + z_min) / 2
-        ax.set_xlim(x_mid - max_range / 2, x_mid + max_range / 2)
-        ax.set_ylim(y_mid - max_range / 2, y_mid + max_range / 2)
-        ax.set_zlim(z_mid - max_range / 2, z_mid + max_range / 2)
+        print(f"Bounding box: x({x_min}, {x_max}), y({y_min}, {y_max}), z({z_min}, {z_max})")
+        print(f"Bounding range: {max_range}")
 
     total_vertices = sum(len(m.vertices) for _, m in tree_meshes)
     total_faces = sum(len(m.faces) for _, m in tree_meshes)
     print(f"Forest mesh has {total_vertices} vertices and {total_faces} faces.")
 
-    x_min, x_max = min(limits["x"]), max(limits["x"])
-    y_min, y_max = min(limits["y"]), max(limits["y"])
-    z_min, z_max = min(limits["z"]), max(limits["z"])
-    print(f"Bounding box: x({x_min}, {x_max}), y({y_min}, {y_max}), z({z_min}, {z_max})")
-
     print("---exporting obj file---")
-    export_meshes_to_obj("test_forest.obj", tree_meshes)
-    print("Forest mesh exported to 'test_forest.obj'.")
+    export_meshes_to_obj(normalized_config["output_obj"], tree_meshes)
+    print(f"Forest mesh exported to '{normalized_config['output_obj']}'.")
+
+    if normalized_config["output_metadata"]:
+        metadata = _write_metadata(normalized_config["output_metadata"], normalized_config, tree_records)
+        print(f"Forest metadata exported to '{normalized_config['output_metadata']}'.")
+        return metadata
+
+    return {"trees": tree_records}
 
 
 def main():
-    from presets.forests import L1W_forest_config
-    run_forest_simulation(L1W_forest_config)
+    from presets.forests import two_layer_l1w_forest_config
+    run_forest_simulation(two_layer_l1w_forest_config)
 
 
 if __name__ == "__main__":

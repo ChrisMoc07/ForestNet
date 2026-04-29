@@ -1,5 +1,6 @@
 import math
 import argparse
+import colorsys
 import numpy as np
 import trimesh
 import random
@@ -19,6 +20,9 @@ except ImportError:
     las_loaded = False
 
 from utils import generate_rays  # keeps original util
+
+GROUND_TREE_ID = 0
+GROUND_RGB = np.array([50000, 50000, 50000], dtype=np.uint16)
 
 # runtime info -----------------------------------------------------------------
 if embree_loaded:
@@ -48,17 +52,40 @@ def save_ply(points, tree_ids, ply_path):
             f.write(f"{p[0]:.6f} {p[1]:.6f} {p[2]:.6f} {tid}\n")
 
 
-def write_las(points, tree_ids, las_path):
+def _tree_color(tree_id):
+    hue = (int(tree_id) * 0.618033988749895) % 1.0
+    rgb = colorsys.hsv_to_rgb(hue, 0.65, 1.0)
+    return np.array([int(channel * 65535) for channel in rgb], dtype=np.uint16)
+
+
+def _colors_from_tree_ids(tree_ids, ground_tree_id=None):
+    colors = np.empty((len(tree_ids), 3), dtype=np.uint16)
+    for tree_id in np.unique(tree_ids):
+        mask = tree_ids == tree_id
+        colors[mask] = GROUND_RGB if tree_id == ground_tree_id else _tree_color(tree_id)
+    return colors
+
+
+def write_las(points, tree_ids, las_path, ground_tree_id=None):
     """Write to LAS if laspy is present."""
     header = laspy.header.LasHeader(point_format=3, version="1.4")
-    
-    tree_ids = tree_ids.astype(np.int16)
 
+    tree_ids = tree_ids.astype(np.uint32)
     header.scales = [0.001, 0.001, 0.001]
-    header.add_extra_dim(laspy.ExtraBytesParams(name="treeID", type=np.uint16))
+    header.add_extra_dim(laspy.ExtraBytesParams(name="treeID", type=np.uint32))
     las = laspy.LasData(header)
     las.x, las.y, las.z = points[:, 0], points[:, 1], points[:, 2]
     las["treeID"] = tree_ids
+
+    classification = np.full(len(tree_ids), 4, dtype=np.uint8)
+    if ground_tree_id is not None:
+        classification[tree_ids == ground_tree_id] = 2
+    las.classification = classification
+    colors = _colors_from_tree_ids(tree_ids, ground_tree_id=ground_tree_id)
+    las.red = colors[:, 0]
+    las.green = colors[:, 1]
+    las.blue = colors[:, 2]
+
     las.write(las_path)
     
 # ---------------------------------------------------------------------------
@@ -84,7 +111,7 @@ def _parse_face_groups(obj_path: str):
 
     return np.asarray(mapping, dtype=np.int32), len(id_by_name)
 
-def load_mesh_with_labels(obj_path: str):
+def load_mesh_with_labels(obj_path: str, tree_id_offset=0):
     mesh = trimesh.load(
         obj_path,
         force="mesh",      
@@ -94,12 +121,45 @@ def load_mesh_with_labels(obj_path: str):
 
     face_to_tree, n_tree = _parse_face_groups(obj_path)
     if n_tree == 0:
-        # if no g group, all set to 0
-        face_to_tree = np.zeros(len(mesh.faces), dtype=np.int32)
+        face_to_tree = np.full(len(mesh.faces), tree_id_offset, dtype=np.uint32)
         n_tree = 1
+    else:
+        face_to_tree = face_to_tree.astype(np.uint32) + np.uint32(tree_id_offset)
+
+    if len(face_to_tree) != len(mesh.faces):
+        raise ValueError(f"OBJ face group count ({len(face_to_tree)}) does not match mesh faces ({len(mesh.faces)}).")
 
     print(f"Found {n_tree} sub‑meshes (trees) via OBJ 'g' groups.")
     return mesh, face_to_tree
+
+def resolve_ground_padding(bounds, z_scan, ground_z, h_fov, v_fov, spacing, user_padding):
+    if user_padding is not None:
+        return max(0.0, user_padding)
+
+    scan_to_ground = max(0.0, z_scan - ground_z)
+    half_fov = math.radians(max(h_fov, v_fov) * 0.5)
+    return scan_to_ground * math.tan(half_fov) + spacing
+
+
+def make_ground_plane(bounds, ground_z, padding):
+    (xmin, ymin, _), (xmax, ymax, _) = bounds
+    vertices = np.array([
+        [xmin - padding, ymin - padding, ground_z],
+        [xmax + padding, ymin - padding, ground_z],
+        [xmax + padding, ymax + padding, ground_z],
+        [xmin - padding, ymax + padding, ground_z],
+    ], dtype=np.float32)
+    faces = np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int64)
+    return trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+
+
+def add_ground_to_mesh(mesh, face_to_tree, bounds, ground_z, padding, ground_tree_id):
+    ground = make_ground_plane(bounds, ground_z, padding)
+    scene_mesh = trimesh.util.concatenate([mesh, ground])
+    ground_labels = np.full(len(ground.faces), ground_tree_id, dtype=np.uint32)
+    scene_face_to_tree = np.concatenate([face_to_tree, ground_labels])
+    return scene_mesh, scene_face_to_tree
+
 
 # grid origins -----------------------------------------------------------------
 def generate_origins(bounds, spacing, height_offset):
@@ -135,21 +195,55 @@ def main():
     p.add_argument("--v_steps", type=int, default=150, help="vertical samples")
     p.add_argument("--out", default="sim_scan.las", help="output path")
     p.add_argument("--max_range", type=float, default=200.0, help="range filter (m)")
+    p.add_argument("--add_ground", action="store_true", help="raycast against a flat ground plane")
+    p.add_argument("--ground_z", type=float, default=0.0, help="ground plane elevation (m)")
+    p.add_argument("--ground_padding", type=float, default=None, help="ground padding around mesh bounds (m); default is auto")
+    p.add_argument("--tree_id_offset", type=int, default=None, help="offset added to OBJ group tree IDs")
     args = p.parse_args()
 
+    tree_id_offset = args.tree_id_offset
+    if tree_id_offset is None:
+        tree_id_offset = 1 if args.add_ground else 0
+    if args.add_ground and tree_id_offset <= GROUND_TREE_ID:
+        raise ValueError("When --add_ground is used, tree labels must be positive.")
+
     print("Loading mesh…")
-    mesh, face_to_tree = load_mesh_with_labels(args.obj)
+    mesh, face_to_tree = load_mesh_with_labels(args.obj, tree_id_offset=tree_id_offset)
     if mesh.is_empty:
         print("Mesh empty, abort.")
         return
-    print(f"Mesh: {len(mesh.vertices)} verts, {len(mesh.faces)} faces")
-    print("Bounds:", mesh.bounds)
+    tree_bounds = mesh.bounds.copy()
+    print(f"Tree mesh: {len(mesh.vertices)} verts, {len(mesh.faces)} faces")
+    print("Tree bounds:", tree_bounds)
+
+    if args.add_ground:
+        z_scan_for_padding = tree_bounds[1, 2] + args.height
+        ground_padding = resolve_ground_padding(
+            tree_bounds,
+            z_scan_for_padding,
+            args.ground_z,
+            args.h_fov,
+            args.v_fov,
+            args.spacing,
+            args.ground_padding,
+        )
+        mesh, face_to_tree = add_ground_to_mesh(
+            mesh,
+            face_to_tree,
+            tree_bounds,
+            args.ground_z,
+            ground_padding,
+            GROUND_TREE_ID,
+        )
+        print(f"Added ground plane at z={args.ground_z:.2f} m with padding {ground_padding:.2f} m.")
+        print(f"Scene mesh: {len(mesh.vertices)} verts, {len(mesh.faces)} faces")
+        print("Scene bounds:", mesh.bounds)
 
     print("Building intersector…")
     intersector = RayMeshIntersector(mesh)
 
     print("Generating origins…")
-    origins_grid, z_scan = generate_origins(mesh.bounds, args.spacing, args.height)
+    origins_grid, z_scan = generate_origins(tree_bounds, args.spacing, args.height)
     print(f"Scan height: {z_scan:.2f} m | origins: {len(origins_grid)}")
 
     print("Precomputing ray pattern…")
@@ -178,7 +272,9 @@ def main():
         d_batch = dir_pattern  # already float32
 
         locs, idx_ray, idx_tri = intersector.intersects_location(
-            ray_origins=o_batch, ray_directions=d_batch, multiple_hits=False
+            ray_origins=o_batch,
+            ray_directions=d_batch,
+            multiple_hits=False,
         )
 
         # filter + collect
@@ -227,7 +323,8 @@ def main():
 
     if las_loaded and args.out.lower().endswith(".las"):
         print("Writing LAS…")
-        write_las(pts, tids, args.out)
+        ground_tree_id = GROUND_TREE_ID if args.add_ground else None
+        write_las(pts, tids, args.out, ground_tree_id=ground_tree_id)
     else:
         if not las_loaded:
             print("laspy missing, switching to PLY.")

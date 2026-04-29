@@ -386,19 +386,19 @@ class SampleGenerator:
         outer_square_extension = inner_square_extension + np.array([-outer_edge, outer_edge, -outer_edge, outer_edge]).reshape(1, 4)
 
         # add label and feats to points
-        points = np.hstack((self.points, self.label.reshape(-1, 1)))
-        points = np.hstack([points, self.feats])
+        points_with_labels = np.hstack((self.points, self.label.reshape(-1, 1)))
+        points_with_labels = np.hstack([points_with_labels, self.feats])
 
         # to cuda for faster performance
-        points = torch.from_numpy(points).cuda()
+        points_tensor = torch.from_numpy(points_with_labels).cuda()
         outer_square_extension = torch.from_numpy(outer_square_extension).cuda()
-        x_points = points[:, 0]
-        y_points = points[:, 1]
+        x_points = points_tensor[:, 0]
+        y_points = points_tensor[:, 1]
 
 
-        logger.info('subset all points with outer square extensions')
-        chunks = []
-        for xmin_outer, xmax_outer, ymin_outer, ymax_outer in outer_square_extension:
+        logger.info('subset, center, and save chunks')
+        valid_chunk_index = 0
+        for square_index, (xmin_outer, xmax_outer, ymin_outer, ymax_outer) in tqdm(enumerate(outer_square_extension)):
 
             ind_xmin_outer = x_points >= xmin_outer
             ind_xmax_outer = x_points <= xmax_outer
@@ -406,52 +406,31 @@ class SampleGenerator:
             ind_ymax_outer = y_points <= ymax_outer
 
             ind_outer = ind_xmin_outer & ind_xmax_outer & ind_ymin_outer & ind_ymax_outer
-            chunk = points[ind_outer].cpu().numpy()
-            chunks.append(chunk)
+            valid_chunk = points_tensor[ind_outer].cpu().numpy()
 
+            x_chunk = valid_chunk[:, 0]
+            y_chunk = valid_chunk[:, 1]
 
-        logger.info('only select chunks whose inner squares contain points')
-        valid_chunks = []
-        valid_inner_square_extension = []
-        for i in range(len(chunks)):
-            x_chunk = chunks[i][:, 0]
-            y_chunk = chunks[i][:, 1]
+            ind_xmin_inner = x_chunk >= inner_square_extension[square_index][0]
+            ind_xmax_inner = x_chunk < inner_square_extension[square_index][1]
+            ind_ymin_inner = y_chunk > inner_square_extension[square_index][2]
+            ind_ymax_inner = y_chunk <= inner_square_extension[square_index][3]
 
-            ind_xmin_inner = x_chunk >= inner_square_extension[i][0]
-            ind_xmax_inner = x_chunk < inner_square_extension[i][1]
-            ind_ymin_inner = y_chunk > inner_square_extension[i][2]
-            ind_ymax_inner = y_chunk <= inner_square_extension[i][3]
+            if not np.any(ind_xmin_inner & ind_xmax_inner & ind_ymin_inner & ind_ymax_inner):
+                continue
 
-            temp_ind_inner = ind_xmin_inner & ind_xmax_inner & ind_ymin_inner & ind_ymax_inner
-            
-            if len(chunks[i][temp_ind_inner]) > 0:
-                valid_chunks.append(chunks[i])
-                valid_inner_square_extension.append(inner_square_extension[i])
-        del chunks # free memory
-        valid_inner_square_extension = np.array(valid_inner_square_extension).astype(np.float32)
-
-
-        logger.info('center chunks')
-        for i in range(len(valid_chunks)):
-            chunk_center_x = np.round((valid_inner_square_extension[i][0] + valid_inner_square_extension[i][1]) / 2, 6)
-            chunk_center_y = np.round((valid_inner_square_extension[i][2] + valid_inner_square_extension[i][3]) / 2, 6)
+            chunk_center_x = np.round((inner_square_extension[square_index][0] + inner_square_extension[square_index][1]) / 2, 6)
+            chunk_center_y = np.round((inner_square_extension[square_index][2] + inner_square_extension[square_index][3]) / 2, 6)
             center = np.concatenate([np.array([chunk_center_x, chunk_center_y, 0, 0]), np.zeros(self.feats.shape[1])]).reshape(1, -1)
-            valid_chunks[i] = (torch.from_numpy(valid_chunks[i]).cuda() - torch.from_numpy(center).cuda()).cpu().numpy()
+            valid_chunk = valid_chunk - center
 
-
-        logger.info('save chunks')
-        for i, valid_chunk in tqdm(enumerate(valid_chunks)):
-
-            # denoise
             if self.n_neigh_sor is not None and self.multiplier_sor is not None:
                 sor_filter_idx = sor_filter(valid_chunk, n_neigh_sor=self.n_neigh_sor, multiplier_sor=self.multiplier_sor)
                 valid_chunk = valid_chunk[sor_filter_idx]
-                valid_chunks[i] = None # free memory
 
             if self.rad is not None and self.npoints_rad is not None:
                 rad_filter_idx = rad_filter(valid_chunk, rad=self.rad, npoints_rad=self.npoints_rad)
                 valid_chunk = valid_chunk[rad_filter_idx]
-                valid_chunks[i] = None # free memory
 
             valid_chunk = valid_chunk.astype(np.float32)
 
@@ -466,23 +445,21 @@ class SampleGenerator:
             meta_data['outer_edge'] = outer_edge
 
             # data
-            points = valid_chunk[:, :3]
+            chunk_points = valid_chunk[:, :3]
             instance_label = valid_chunk[:, 3]
             feat = valid_chunk[:, 4:]
-            chunk_center_x = np.round((valid_inner_square_extension[i][0] + valid_inner_square_extension[i][1]) / 2, 6)
-            chunk_center_y = np.round((valid_inner_square_extension[i][2] + valid_inner_square_extension[i][3]) / 2, 6)
             center = np.array([chunk_center_x, chunk_center_y, 0])
 
             data = dict()
-            data['points'] = points
+            data['points'] = chunk_points
             data['feat'] = feat
             data['instance_label'] = instance_label.astype(np.int32)
             data['center'] = center
             
             # saving
-            save_name_data = self.plot_name + '_' + str(i) + '.npz'
+            save_name_data = self.plot_name + '_' + str(valid_chunk_index) + '.npz'
             save_path_data = os.path.join(self.save_dir_data, save_name_data)
-            save_name_meta_data = self.plot_name + '_' + str(i) + '.json'
+            save_name_meta_data = self.plot_name + '_' + str(valid_chunk_index) + '.json'
             save_path_meta_data = os.path.join(self.save_dir_meta_data, save_name_meta_data)
 
             if compressed:
@@ -491,6 +468,7 @@ class SampleGenerator:
                 np.savez(save_path_data, **data)
             with open(save_path_meta_data, 'w') as json_file:
                 json.dump(meta_data, json_file)
+            valid_chunk_index += 1
         return
 
 

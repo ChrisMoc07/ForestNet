@@ -1,0 +1,28 @@
+default_args: ["configs/_modular/sample_generation.yaml", "configs/_modular/model.yaml", "configs/_modular/grouping.yaml", "configs/_modular/dataset_test.yaml"]
+
+model:
+  spatial_shape: [500, 500, 1000]
+
+forest_path: 'data/pipeline/synth_realistic/forest/realistic_two_layer_forest_ground_scan.las'
+pretrain: 'data/model_weights/model_weights_with_small_20241213.pth'
+fp16: true
+tile_generation: true
+
+dataloader:
+  batch_size: 1
+  num_workers: 0
+
+grouping:
+  tau_min: 5
+
+shape_cfg:
+  outer_remove: ~
+  alpha: 0
+  buffer_size_to_determine_edge_trees: 0.3
+
+save_cfg:
+  save_formats: ['las']
+  save_treewise: false
+  save_pointwise: false
+  return_type: 'original'
+  results_dir: 'results_synth_realistic'

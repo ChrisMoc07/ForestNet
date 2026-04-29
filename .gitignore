@@ -16,3 +16,4 @@ TreeMeshGen/presets/__pycache__/*
 *.objData/*.pth
 *.out
 */nohup.out
+agent.md

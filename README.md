@@ -18,7 +18,7 @@ Another part of the work focus on forests. Which includes:
 
 ### TreeMeshGen
 
-`TreeMeshGen` generates procedural tree and forest meshes. It defines tree presets, forest presets, and parameters to support multi-layer canopy generation. The output is an OBJ mesh plus a metadata JSON file. This is the main synthetic data source for experiments where we need pre-labeled forest geometry. For module specific notes, read [TreeMeshGen/README.md](TreeMeshGen/README.md).
+`TreeMeshGen` generates procedural tree and forest meshes. It defines tree presets, forest presets, and parameters to support multi-layer canopy generation. The output is an OBJ mesh plus a metadata JSON file. It can also export layer-based woody biomass density maps from the generated branch geometry, which gives a synthetic ground truth for overstory and understory biomass. This is the main synthetic data source for experiments where we need pre-labeled forest geometry. For module specific notes, read [TreeMeshGen/README.md](TreeMeshGen/README.md).
 
 ### LidarSimulator
 
@@ -32,7 +32,7 @@ Another part of the work focus on forests. Which includes:
 
 `Biomass` is an procedural pipeline to estimate Biomass from forest point cloud. It reads a point cloud, estimates the ground surface, builds a 3D voxel density grid, applies occlusion correction, and outputs density profiles and figures for reconstructing biomass value. The important caveat is that this currently produces a relative biomass density by a relationship with point cloud density, not an absolute kg value. For details and commands see [Biomass/Readme.md](Biomass/Readme.md). There are several theories applied in the module (for example, Beer-Lambert law) and feel free to use AI to help understanding the code.
 
-Note: the work on Biomass was still under experiments and I would expect a new method for this work. 
+Note: the work on Biomass/ was still under experiments and I would expect a new method for this work. The biomass values produced inside `TreeMeshGen` are different: they are calculated directly from the synthetic tree geometry and are useful as a ground truth value.
 
 ### CornField
 

@@ -131,6 +131,11 @@ dense_two_layer_forest_config = {
     "random_seed": 20260427,
     "output_obj": "realistic_two_layer_forest.obj",
     "output_metadata": "realistic_two_layer_forest_meta.json",
+    "layer_density": {
+        "cell_size": 1.0,
+        "wood_density_kg_per_m3": 590.0,
+        "layers": ["overstory", "understory"],
+    },
     "cross_layer_minimal_distance": 0.8,
     "tree_id_policy": "global_by_export_order",
     "layers": [

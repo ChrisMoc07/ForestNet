@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import random
 
 import numpy as np
@@ -7,6 +8,7 @@ import numpy as np
 from tools.common import process_config, vec3
 from tools.gen_mesh import Mesh, generate_tree_mesh, export_meshes_to_obj
 from tools.gen_nodes import TreeNode, gen_tree
+from tools.understory_density import LayerDensityGrid
 
 
 def _draw_circle_at_node(ax, node: TreeNode, circle_points: int = 32):
@@ -120,6 +122,12 @@ def _normalize_forest_config(forest_config):
     raw_layers = forest_config.get("layers")
     if raw_layers is None:
         raw_layers = [_legacy_layer_config(forest_config)]
+    layer_density = forest_config.get("layer_density")
+    if layer_density is not None:
+        layer_density = dict(layer_density)
+    elif forest_config.get("understory_density") is not None:
+        layer_density = dict(forest_config["understory_density"])
+        layer_density.setdefault("layers", ["understory"])
 
     return {
         "width": width,
@@ -127,6 +135,7 @@ def _normalize_forest_config(forest_config):
         "random_seed": forest_config.get("random_seed"),
         "output_obj": forest_config.get("output_obj", "test_forest.obj"),
         "output_metadata": forest_config.get("output_metadata"),
+        "layer_density": layer_density,
         "tree_id_policy": forest_config.get("tree_id_policy", "global_by_export_order"),
         "cross_layer_minimal_distance": float(forest_config.get("cross_layer_minimal_distance", 0.0)),
         "layers": [_normalize_layer(layer, idx) for idx, layer in enumerate(raw_layers)],
@@ -235,6 +244,11 @@ def _write_metadata(path, normalized_config, tree_records):
     return metadata
 
 
+def _layer_density_output_path(output_obj, layer_name):
+    root, _ = os.path.splitext(output_obj)
+    return f"{root}_{_safe_group_part(layer_name)}_density.npz"
+
+
 def run_forest_simulation(forest_config):
     """Generate a forest of trees based on the given config."""
     normalized_config = _normalize_forest_config(forest_config)
@@ -250,6 +264,17 @@ def run_forest_simulation(forest_config):
     limits = {"x": [], "y": [], "z": []}
     tree_meshes: list[tuple[str, Mesh]] = []
     tree_records = []
+    density_config = normalized_config["layer_density"]
+    layer_density_grids = {}
+    if density_config is not None:
+        density_layers = density_config.get("layers", ["understory"])
+        for layer_name in density_layers:
+            layer_density_grids[layer_name] = LayerDensityGrid(
+                normalized_config["width"],
+                normalized_config["length"],
+                density_config.get("cell_size", 1.0),
+                density_config.get("wood_density_kg_per_m3", density_config.get("wood_density", 1.0)),
+            )
 
     for layer in normalized_config["layers"]:
         positions, attempts = _place_layer_trees(
@@ -267,6 +292,8 @@ def run_forest_simulation(forest_config):
             tree, starting_radius = _build_tree(tree_config, height)
             _offset_tree_positions(tree, position)
             _accumulate_limits(tree, limits)
+            if layer["name"] in layer_density_grids:
+                layer_density_grids[layer["name"]].add_tree(tree)
 
             radial_segments = int(layer.get("radial_segments", 16))
             tree_mesh = generate_tree_mesh(tree, radial_segments=radial_segments)
@@ -299,6 +326,11 @@ def run_forest_simulation(forest_config):
     print("---exporting obj file---")
     export_meshes_to_obj(normalized_config["output_obj"], tree_meshes)
     print(f"Forest mesh exported to '{normalized_config['output_obj']}'.")
+
+    for layer_name, density_grid in layer_density_grids.items():
+        density_output = _layer_density_output_path(normalized_config["output_obj"], layer_name)
+        density_grid.save_npz(density_output, layer_name)
+        print(f"Layer density map for '{layer_name}' exported to '{density_output}'.")
 
     if normalized_config["output_metadata"]:
         metadata = _write_metadata(normalized_config["output_metadata"], normalized_config, tree_records)

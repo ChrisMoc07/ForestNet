@@ -227,7 +227,7 @@ def detect_plants_from_height(bin_centers, heights, expected_spacing,
     
     # Step 2: 峰检测
     # distance参数：预期株间距对应的bin数
-    min_distance_bins = int(expected_spacing / bin_size)
+    min_distance_bins = max(1, int(round(expected_spacing / bin_size)))
     
     # prominence: 相对于局部基线的突出度
     abs_prominence = min_prominence * smoothed_heights.max()

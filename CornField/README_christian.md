@@ -149,13 +149,11 @@ ground fraction stayed between 27.0% and 27.6% (right answer 28%) while the raw 
 
 | Tag | Ground fraction (6.1 m circle) | Ground fraction (10 m circle) |
 | :--- | :---: | :---: |
-| E | 4.71% | — |
+| E | 4.71% | 9.86% |
 | A | 2.69% | 3.43% |
 | D | 2.17% | 1.75% |
 | B | 1.01% | 1.14% |
 | C | 0.28% | 1.19% |
-
-(The 10 m number for E comes from a rerun after its file was recopied.)
 
 **Does it change when you fly higher?** I randomly removed points from the real tag scans, going from about
 8,000–11,000 points per m² down to about 150–220 (2% of the points). The raw number of ground points per m² dropped

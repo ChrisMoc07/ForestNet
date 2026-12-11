@@ -2,10 +2,10 @@
 
 **Start here: [CornField/README_christian.md](CornField/README_christian.md)**
 
-- `CornField/lidar_tools.py`: one tool for any crop or forest drone LiDAR scan (canopy openness, understory, maps, one-page report, and Benhao's crop pipeline with my bug fixes built in)
-- `CornField/tree_biomass.py`: trunk finder ("stack of circles"), trunk diameters and biomass
-- `CornField/fake_tests.py`: rebuilds every fake test with one command
-- `CornField/christian_fall2026/`: all my graphs and data tables, from fake tests and real scans
+- `CornField/lidar_tools.py`: command-line tool for drone LiDAR scans of crops and forests (ground fraction, understory index, maps, side views, report, and Benhao's crop pipeline with my bug fixes)
+- `CornField/tree_biomass.py`: trunk finder ("stack of circles"), trunk diameters and biomass estimates
+- `CornField/fake_tests.py` and `CornField/tests/`: synthetic benchmark and regression tests
+- `CornField/christian_fall2026/`: figures, result tables and the run log
 
 ---
 

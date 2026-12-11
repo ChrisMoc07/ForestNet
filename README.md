@@ -1,3 +1,15 @@
+## Fall 2026 additions: Christian Moczarny (iSENS Lab, UIUC)
+
+**Start here: [CornField/README_christian.md](CornField/README_christian.md)**
+
+- `CornField/lidar_tools.py`: one tool for any crop or forest drone LiDAR scan (canopy openness, understory, maps, one-page report, and Benhao's crop pipeline with my bug fixes built in)
+- `CornField/tree_biomass.py`: trunk finder ("stack of circles"), trunk diameters and biomass
+- `CornField/fake_tests.py`: rebuilds every fake test with one command
+- `CornField/christian_fall2026/`: all my graphs and data tables, from fake tests and real scans
+
+---
+
+
 # ForestNet
 
 From Benhao's work on forest sensing project at iSENS UIUC.

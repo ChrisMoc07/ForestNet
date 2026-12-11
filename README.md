@@ -1,11 +1,10 @@
 ## Fall 2026 additions: Christian Moczarny (iSENS Lab, UIUC)
 
-**Start here: [CornField/README_christian.md](CornField/README_christian.md)**
+**Start here: [CornField/christian_fall2026](CornField/christian_fall2026/README.md)**
 
-- `CornField/lidar_tools.py`: command-line tool for drone LiDAR scans of crops and forests (ground fraction, understory index, maps, side views, report, and Benhao's crop pipeline with my bug fixes)
-- `CornField/tree_biomass.py`: trunk finder ("stack of circles"), trunk diameters and biomass estimates
-- `CornField/fake_tests.py` and `CornField/tests/`: synthetic benchmark and regression tests
-- `CornField/christian_fall2026/`: figures, result tables and the run log
+- `tools/`: command-line tools for drone LiDAR scans of crops and forests (ground fraction, understory index, maps, side views, report, trunks and biomass, and Benhao's crop pipeline with my bug fixes)
+- `experiments/`, `tests/`: fake-forest benchmark, crop and LAI experiments, regression tests
+- `figures/`, `results/`: every graph, data table and the run log
 
 ---
 

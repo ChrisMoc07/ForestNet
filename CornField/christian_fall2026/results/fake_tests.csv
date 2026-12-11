@@ -1,0 +1,32 @@
+test,should_be,found
+ground fraction (%),30.0,29.2
+ground fraction (%),20.0,19.59
+ground fraction (%),10.0,9.77
+ground fraction (%),5.0,4.9
+ground fraction (%),2.0,1.95
+understory interception (%),60.0,59.3
+understory interception (%),45.0,44.21
+understory interception (%),30.0,29.18
+understory interception (%),20.0,19.32
+understory interception (%),10.0,9.55
+thinning 100%: ground fraction (%),28.0,26.95
+thinning 100%: understory (%),30.0,29.26
+thinning 50%: ground fraction (%),28.0,27.03
+thinning 50%: understory (%),30.0,29.24
+thinning 25%: ground fraction (%),28.0,27.28
+thinning 25%: understory (%),30.0,29.25
+thinning 10%: ground fraction (%),28.0,27.58
+thinning 10%: understory (%),30.0,29.3
+thinning 5%: ground fraction (%),28.0,27.51
+thinning 5%: understory (%),30.0,29.71
+thinning 2%: ground fraction (%),28.0,27.57
+thinning 2%: understory (%),30.0,29.13
+gap-fraction LAI,0.5,0.564
+gap-fraction LAI,1,1.061
+gap-fraction LAI,2,2.065
+gap-fraction LAI,3,3.052
+gap-fraction LAI,4,4.054
+gap-fraction LAI,5,5.045
+"cube LAI, 0.5 cm cubes (Benhao's code = expected)",1.214303,1.214303
+"cube LAI, 1 cm cubes (Benhao's code = expected)",4.870088,4.870088
+"cube LAI, 2 cm cubes (Benhao's code = expected)",19.471605,19.471605

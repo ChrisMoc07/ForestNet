@@ -1,0 +1,6 @@
+name,radius_m,inside,points,points_per_m2,ground_fraction_pct,understory_interception_pct,understory_index,returns_below_3m_pct,canopy_top_m,lai_gap,lai_true
+A,6.1,True,902535,7714.0,2.69,17.81,0.1962,4.56,16.69,7.231,
+B,6.1,True,1107670,9387.0,1.012,43.03,0.5627,1.86,16.84,9.186,
+C,6.1,True,1250156,10505.5,0.285,83.52,1.8032,1.94,24.36,11.718,
+D,6.1,True,1278280,10925.5,2.167,33.08,0.4017,3.53,23.88,7.664,
+E,6.1,True,988865,8451.8,4.708,11.0,0.1166,8.77,16.66,6.112,

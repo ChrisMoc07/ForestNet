@@ -1,0 +1,17 @@
+File: data_2025\fields\ifarm_corn.las
+Crop: corn
+Area processed: 900.0 m2
+Plant density: 6.984 plants/m2
+Plant height: 2.911 +/- 0.151 m
+LAI: 3.105 +/- 0.152 m2/m2 (mean of 9 tiles, cube size from point density, k=1.76)
+
+Per tile: tile, points_per_m2, cube_m, LAI
+tile_0_0, 61163, 0.00536, 3.2224
+tile_0_1, 125627, 0.00500, 3.2097
+tile_0_2, 62781, 0.00529, 3.1066
+tile_1_0, 129642, 0.00500, 3.1702
+tile_1_1, 231198, 0.00500, 3.3500
+tile_1_2, 118877, 0.00500, 2.7891
+tile_2_0, 73499, 0.00500, 3.0271
+tile_2_1, 118855, 0.00500, 2.9995
+tile_2_2, 62229, 0.00532, 3.0693

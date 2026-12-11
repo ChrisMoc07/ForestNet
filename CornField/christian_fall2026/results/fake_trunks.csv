@@ -1,0 +1,5 @@
+finder,real_trunks_found_of_25,fake_trunks,dbh_error_median_cm,dbh_error_worst_cm,biomass_within_20m_Mg_per_ha
+Stack of circles (mine),20,1,0.16,0.33,78.2
+Benhao's (everything it returns),8,7,6.35,58.09,362.1
+Benhao's (strict fits only),4,0,0.29,0.33,11.5
+TRUE,25,0,0,0,102.7

@@ -48,7 +48,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    from lidar_tools import need, read_sites, spot_xy, plt_, tidy, save
+    from lidar_tools import need, read_sites, spot_xy, plt_, tidy, save, file_fingerprint, code_hash
 except ImportError:
     sys.exit("tree_biomass.py needs lidar_tools.py in the same folder.")
 
@@ -198,13 +198,27 @@ def biomass_code_dir(given=None):
     return Path(given or Path("..") / "Biomass").resolve()
 
 
+def circle_in_box(cx, cy, R, mins, maxs, n=200):
+    """Share of a circle's area that lies inside the scan's bounding box (grid estimate)."""
+    g = (np.arange(n) + 0.5) / n * 2 * R - R
+    X, Y = np.meshgrid(g, g)
+    inc = X ** 2 + Y ** 2 <= R * R
+    inside = (cx + X >= mins[0]) & (cx + X <= maxs[0]) & (cy + Y >= mins[1]) & (cy + Y <= maxs[1])
+    return float((inc & inside).sum() / inc.sum())
+
+
 def passes(t, max_rmse, min_inlier):
     return t["fit_rmse_meters"] <= max_rmse and t["fit_inlier_ratio"] >= min_inlier
 
 
 def find_trees(las_path, bdir, run_root, redo, yaml):
-    """Run Benhao's trunk finder on one scan (or reuse an earlier run). Returns its list of trees."""
+    """Run Benhao's trunk finder on one scan (or reuse an earlier run on the exact same file and code)."""
+    from lidar_tools import file_fingerprint, code_hash
+    fp = file_fingerprint([las_path], {"code": code_hash(sorted(bdir.rglob("*.py")) + [bdir / "config_dbh_estimator.yaml"])})
+    fp_file = run_root / "fingerprint.txt"
     found = sorted(run_root.glob("run_*/forest_tree_dbh_height.json"))
+    if found and fp_file.exists() and fp_file.read_text().strip() != fp:
+        found = []                       # the scan or Benhao's code changed since: run again
     if found and not redo:
         print(f"{Path(las_path).name}: trunks already found, reusing it (--redo to run again)")
     else:
@@ -224,6 +238,7 @@ def find_trees(las_path, bdir, run_root, redo, yaml):
         if r.returncode != 0 or not found:
             print(f"  FAILED, see {run_root / 'log.txt'}")
             return None
+        fp_file.write_text(fp)
     js = json.loads(found[-1].read_text(encoding="utf-8"))
     T = js["trees"]
     rm = [t["fit_rmse_meters"] for t in T]
@@ -248,6 +263,8 @@ def main(argv=None):
                    help="folder with Benhao's run_dbh_estimator.py (default ..\\Biomass)")
     p.add_argument("--out", help="output folder")
     p.add_argument("--redo", action="store_true", help="find the trunks again instead of reusing earlier runs")
+    p.add_argument("--allow-partial", action="store_true",
+                   help="report per-hectare numbers for circles partly outside the scan (divided by the part inside)")
     p.add_argument("--keep-all", action="store_true",
                    help="also use trunks that failed the strict circle-fit check (rough fallback guesses)")
     a = p.parse_args(argv)
@@ -277,9 +294,11 @@ def main(argv=None):
         if a.finder == "benhao":
             T = find_trees(path, bdir, (d / "dbh_runs" / Path(path).stem).resolve(), a.redo, yaml)
         else:
-            cache = d / "stack_runs" / f"{Path(path).stem}_tol{a.tol:g}_arc{a.min_arc:g}_s{a.min_slices}.json"
+            fp = file_fingerprint([path], {"tol": a.tol, "min_arc": a.min_arc, "min_slices": a.min_slices,
+                                           "code": code_hash([Path(__file__), Path(__file__).with_name("lidar_tools.py")])})
+            cache = d / "stack_runs" / f"{Path(path).stem}_{fp}.json"
             if cache.exists() and not a.redo:
-                print(f"{Path(path).name}: trunks already found, reusing it (--redo to run again)")
+                print(f"{Path(path).name}: trunks already found for this exact file, settings and code, reusing it")
                 T = json.loads(cache.read_text(encoding="utf-8"))
             else:
                 print(f"{Path(path).name}: looking for trunks that stack up as circles from 0.9 to 2.5 m ...")
@@ -315,14 +334,18 @@ def main(argv=None):
             area_ha = np.pi * R * R / 10000
             dbh = np.array([t["dbh_centimeters"] for t in near])
             hts = [t["height_meters"] for t in near if t["height_meters"]]
-            inside = (mins[0] <= spot[0] - R and spot[0] + R <= maxs[0] and
-                      mins[1] <= spot[1] - R and spot[1] + R <= maxs[1])
-            rows.append(dict(name=s["name"], radius_m=R, trees=len(near), stems_per_ha=round(len(near) / area_ha, 1),
+            cov = circle_in_box(spot[0], spot[1], R, mins, maxs)
+            ok = cov >= 0.98 or a.allow_partial
+            # incomplete circle: per-hectare numbers would be wrong (trees outside the scan are missing), so they are
+            # left empty unless --allow-partial, which divides by the part of the circle inside the scan instead
+            area_used = area_ha * (cov if a.allow_partial else 1.0)
+            rows.append(dict(name=s["name"], radius_m=R, circle_in_scan_pct=round(100 * cov, 1), trees=len(near),
+                             stems_per_ha=round(len(near) / area_used, 1) if ok else None,
                              mean_dbh_cm=round(float(dbh.mean()), 1) if len(dbh) else None,
-                             basal_area_m2_per_ha=round(float(np.sum(np.pi * (dbh / 200) ** 2)) / area_ha, 2),
-                             biomass_Mg_per_ha=round(float(kg(dbh).sum()) / 1000 / area_ha, 1) if len(dbh) else 0.0,
+                             basal_area_m2_per_ha=round(float(np.sum(np.pi * (dbh / 200) ** 2)) / area_used, 2) if ok else None,
+                             biomass_Mg_per_ha=(round(float(kg(dbh).sum()) / 1000 / area_used, 1) if len(dbh) else 0.0) if ok else None,
                              mean_height_m=round(float(np.mean(hts)), 1) if hts else None,
-                             circle_fully_in_scan=inside))
+                             circle_fully_in_scan=cov >= 0.98))
         Rmax = max(radii)
         A = all_trees[s["las"]]
         dist_all = np.array([np.hypot(t["x_meters"] - spot[0], t["y_meters"] - spot[1]) for t in A])
@@ -345,10 +368,13 @@ def main(argv=None):
           f"{'all trunks' if a.keep_all else 'checked trunks only'}) ================")
     print(f"{'site':<7}{'circle':>7}{'trees':>7}{'stems/ha':>10}{'mean DBH':>11}{'basal m2/ha':>13}"
           f"{'biomass Mg/ha':>15}{'mean ht':>9}")
+    f = lambda v, w, d=1: (f"{v:>{w}.{d}f}" if v is not None else f"{'-':>{w}}")
     for r in rows:
-        print(f"{r['name']:<7}{r['radius_m']:>6g}m{r['trees']:>7}{r['stems_per_ha']:>10.0f}"
-              f"{(r['mean_dbh_cm'] or 0):>9.1f}cm{r['basal_area_m2_per_ha']:>13.1f}{r['biomass_Mg_per_ha']:>15.1f}"
-              f"{(r['mean_height_m'] or 0):>8.1f}m" + ("" if r["circle_fully_in_scan"] else "  (circle partly outside scan)"))
+        print(f"{r['name']:<7}{r['radius_m']:>6g}m{r['trees']:>7}{f(r['stems_per_ha'], 10, 0)}"
+              f"{f(r['mean_dbh_cm'], 9)}cm{f(r['basal_area_m2_per_ha'], 13)}{f(r['biomass_Mg_per_ha'], 15)}"
+              f"{f(r['mean_height_m'], 8)}m" + ("" if r["circle_fully_in_scan"] else
+              f"  (only {r['circle_in_scan_pct']:.0f}% of the circle is in the scan" +
+              ("; per-ha numbers use that part)" if a.allow_partial else "; per-ha numbers left out)")))
 
     plt = plt_()
     names = list(dict.fromkeys(r["name"] for r in rows))
@@ -360,7 +386,7 @@ def main(argv=None):
         vals = {r["name"]: r for r in rows if r["radius_m"] == R}
         xs = np.arange(len(names)) + (j - (len(radii_all) - 1) / 2) * w
         for ax, key in zip(axs, ("basal_area_m2_per_ha", "biomass_Mg_per_ha")):
-            ax.bar(xs, [vals[n][key] if n in vals else 0 for n in names], w * 0.95, label=f"within {R:g} m",
+            ax.bar(xs, [(vals[n][key] if vals[n][key] is not None else np.nan) if n in vals else np.nan for n in names], w * 0.95, label=f"within {R:g} m",
                    color=cols[j % len(cols)])
     for ax, t in zip(axs, ("Basal area (m²/ha)", "Aboveground biomass (Mg/ha)")):
         ax.set_xticks(range(len(names))); ax.set_xticklabels(names); ax.set_ylabel(t); tidy(ax)

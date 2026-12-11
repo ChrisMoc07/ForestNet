@@ -1,0 +1,19 @@
+condition,finder,scenes,precision_mean,recall_mean,dbh_mae_cm_mean,biomass_error_pct_mean,biomass_error_from_missing_pct_mean,precision_sd,recall_sd,dbh_mae_cm_sd,biomass_error_pct_sd
+baseline,stack (mine),5,0.992,0.816,0.133,-17.561,-17.771,0.017,0.074,0.015,8.337
+baseline,Benhao all,5,0.571,0.368,33.671,135.532,-71.985,0.051,0.03,9.204,62.425
+baseline,Benhao strict,5,0.833,0.096,0.277,-76.386,-88.925,0.139,0.02,0.174,31.073
+noisy trunks (2 cm),stack (mine),5,1.0,0.68,0.578,-31.283,-30.093,0.0,0.044,0.123,12.82
+noisy trunks (2 cm),Benhao all,5,0.837,0.56,30.126,171.519,-44.294,0.103,0.101,3.134,50.376
+noisy trunks (2 cm),Benhao strict,5,0.848,0.2,0.668,-44.911,-74.984,0.084,0.057,0.212,38.199
+less trunk visible (40%),stack (mine),5,0.991,0.8,0.695,-20.457,-18.653,0.018,0.067,0.069,4.585
+less trunk visible (40%),Benhao all,5,0.532,0.36,28.478,162.094,-68.331,0.053,0.072,9.544,61.792
+less trunk visible (40%),Benhao strict,5,0.783,0.128,2.252,-46.66,-87.77,0.113,0.016,1.166,55.545
+dense shrubs (500),stack (mine),5,0.957,0.68,0.13,-30.531,-31.04,0.022,0.091,0.017,16.878
+dense shrubs (500),Benhao all,5,0.465,0.296,43.988,188.463,-73.476,0.171,0.135,4.938,65.695
+dense shrubs (500),Benhao strict,5,0.6,0.04,0.215,-94.942,-94.999,0.49,0.036,0.054,5.349
+steep slope (15%),stack (mine),5,1.0,0.848,0.134,-6.616,-6.731,0.0,0.069,0.023,5.95
+steep slope (15%),Benhao all,5,0.592,0.4,33.098,183.7,-66.758,0.057,0.062,9.12,59.93
+steep slope (15%),Benhao strict,5,0.783,0.112,0.217,-52.368,-88.937,0.194,0.03,0.112,50.402
+crowded trees (2 m apart),stack (mine),5,0.989,0.805,0.113,-18.234,-18.406,0.014,0.048,0.016,7.382
+crowded trees (2 m apart),Benhao all,5,0.591,0.245,32.398,42.976,-75.259,0.145,0.099,6.098,42.289
+crowded trees (2 m apart),Benhao strict,5,0.71,0.065,3.657,-92.072,-93.328,0.369,0.046,5.993,5.755

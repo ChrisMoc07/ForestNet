@@ -10,11 +10,11 @@ Run from the Miniforge Prompt (corn-density-env) inside the CornField folder:
     python lidar_tools.py layers  scan.las --tag LAT LON --radius 6.1    vegetation by height + understory index
     python lidar_tools.py profile scan.las --tag LAT LON        side view through a spot
     python lidar_tools.py map     scan.las                      canopy height map + canopy cover map (+ QGIS grids)
-    python lidar_tools.py thin    scan.las --keep 0.25          copy with fewer points ("what if we flew higher")
+    python lidar_tools.py thin    scan.las --keep 0.25          copy with randomly removed points (a rough stand-in for sparser scans)
     python lidar_tools.py lai     scan.las                      leaf area index, cube size picked from point density
     python lidar_tools.py crop    field.las --crop corn         Benhao's crop pipeline with all fixes + auto-LAI
     python lidar_tools.py sites   sites.csv                     ground + layers + profiles for many spots at once
-    python lidar_tools.py stability sites.csv                   do the numbers change if we fly higher? (thinning test)
+    python lidar_tools.py stability sites.csv                   do the numbers change when points are randomly removed? (thinning test)
     python lidar_tools.py report  scan.las --tag LAT LON        one-page summary picture of a scan
 
 sites.csv columns: name,las[,lat,lon,radius,lai_true]   (no lat/lon = the whole file; lai_true = hand-measured LAI)
@@ -59,6 +59,31 @@ def read_las(path):
     if len(x) == 0:
         sys.exit(f"{path.name} has no points.")
     return las, x, y, z
+
+
+def last_returns(las):
+    """Mask of LAST returns (one per laser pulse), or None if the file has no usable return numbers.
+    Ground fraction from all returns = share of RETURNS on the ground. Counting only the last return of each pulse
+    gives the share of PULSES whose last echo came from the ground, which is closer to 'how much laser got through'."""
+    try:
+        rn = np.asarray(las.return_number).astype(int)
+        nr = np.asarray(las.number_of_returns).astype(int)
+    except Exception:
+        return None
+    if len(rn) == 0 or nr.max() <= 0 or np.all(nr == 0):
+        return None
+    return (rn == nr) & (nr > 0)
+
+
+def return_summary(las):
+    try:
+        nr = np.asarray(las.number_of_returns).astype(int)
+    except Exception:
+        return None
+    if len(nr) == 0 or nr.max() <= 0:
+        return None
+    return dict(max_returns=int(nr.max()), multi_return_share=float(np.mean(nr > 1)),
+                last_return_share=float(np.mean(last_returns(las))))
 
 
 def crs_of(las):
@@ -188,7 +213,7 @@ def ground_numbers(hag, sel, grid=None, spot=None, radius=None, thr=THR):
         CX, CY = np.meshgrid(cx, cy)
         inc = np.hypot(CX - spot[0], CY - spot[1]) <= radius
         area = (inc & grid["has"]).sum() * c * c
-        covered = (inc & grid["has"]).sum() / max(inc.sum(), 1)
+        covered = min(area / (np.pi * radius * radius), 1.0)   # share of the FULL circle that has scan points
     elif grid is not None:
         area = grid["has"].sum() * grid["cell"] ** 2
         covered = 1.0
@@ -240,8 +265,10 @@ def foliage_profile(hag, sel, step=0.5, thr=THR):
 # ---------------------------------------------------------------- LAI (Benhao's method, any scan)
 def remove_ground_adaptive(x, y, z, grid_size=1.0, bottom_percentile=15.0):
     """Benhao's remove_ground_adaptive (leaf_density_estimator.py), same result, done per cell without loops."""
+    if len(x) == 0:
+        return x, y, z
     x_min, y_min = x.min(), y.min()
-    nx = int(np.ceil((x.max() - x_min) / grid_size)); ny = int(np.ceil((y.max() - y_min) / grid_size))
+    nx = max(1, int(np.ceil((x.max() - x_min) / grid_size))); ny = max(1, int(np.ceil((y.max() - y_min) / grid_size)))
     ix = np.clip(((x - x_min) / grid_size).astype(int), 0, nx - 1)
     iy = np.clip(((y - y_min) / grid_size).astype(int), 0, ny - 1)
     c = ix.astype(np.int64) * ny + iy
@@ -253,7 +280,10 @@ def remove_ground_adaptive(x, y, z, grid_size=1.0, bottom_percentile=15.0):
 
 
 def lai_voxel(x, y, z, v, G=0.5):
-    """Benhao's voxel Beer-Lambert LAI (voxelize + gap probability + LAD), counting filled cubes per layer."""
+    """Benhao's voxel Beer-Lambert LAI (voxelize + gap probability + LAD), counting filled cubes per layer.
+    Returns nan (not a crash) when there is nothing to measure: no points, or a scan with no width or no height."""
+    if len(x) < 2 or np.ptp(x) < v or np.ptp(y) < v or np.ptp(z) < v:
+        return float("nan")
     x_min, y_min, z_min = x.min(), y.min(), z.min()
     nx = int(np.ceil((x.max() - x_min) / v)); ny = int(np.ceil((y.max() - y_min) / v))
     nz = int(np.ceil((z.max() - z_min) / v))
@@ -281,8 +311,12 @@ def lai_of_points(x, y, z, cube=None, k=LAI_K, min_cube=LAI_MIN_CUBE):
     if abs(x.min()) > 10000 or abs(y.min()) > 10000:
         x, y, z = x - np.floor(x.min()), y - np.floor(y.min()), z - np.floor(z.min())
     x, y, z = x.astype(np.float32), y.astype(np.float32), z.astype(np.float32)
+    if len(x) < 10:
+        return float("nan"), cube or float("nan"), float("nan")
     area = float((x.max() - x.min()) * (y.max() - y.min()))
-    dens = len(x) / area if area > 0 else np.nan
+    if area <= 0:                       # all points on a line: no area to put leaves on
+        return float("nan"), cube or float("nan"), float("nan")
+    dens = len(x) / area
     v = cube if cube else max(float(np.sqrt(k / dens)), min_cube)
     xg, yg, zg = remove_ground_adaptive(x, y, z)
     return lai_voxel(xg, yg, zg, v), v, dens
@@ -356,6 +390,14 @@ def cmd_check(a):
     print(f"  ground fraction:     {100*np.mean(hag < THR):.2f}% of points within {THR} m of the ground")
     print(f"  coordinate system:   {crs.name if crs is not None else 'not stored in the file'}")
     print(f"  LAI cube size (rule): {100*max(np.sqrt(LAI_K/dens), LAI_MIN_CUBE):.2f} cm")
+    rs = return_summary(las)
+    if rs:
+        lr = last_returns(las)
+        print(f"  laser returns:       up to {rs['max_returns']} per pulse; {100*rs['multi_return_share']:.1f}% of points "
+              f"come from pulses with more than one return")
+        print(f"  pulse-based ground fraction (last returns only): {100*np.mean(hag[lr] < THR):.2f}%")
+    else:
+        print("  laser returns:       no return numbers in this file (only the all-returns ground fraction is possible)")
     ok = True
     if np.ptp(x) < 1 and np.ptp(y) < 1:
         print("  WARNING: x/y look like degrees. Export from Terra in WGS 84 / UTM zone 16N (meters)."); ok = False
@@ -380,8 +422,14 @@ def cmd_ground(a):
              f"Ground (within {a.thr} m of the ground surface): {r['ground_points']:,} points, "
              f"{r['ground_per_m2']:,.1f} per m2",
              f"GROUND FRACTION: {100*r['ground_fraction']:.2f}%"]
+    lr = last_returns(las)
+    if lr is not None:
+        sl = sel & lr
+        lines.append(f"Pulse-based ground fraction (last return of each pulse): "
+                     f"{100*np.mean(hag[sl] < a.thr) if sl.any() else float('nan'):.2f}%  ({int(sl.sum()):,} pulses)")
     if spot:
-        lines.append(f"Circle covered by the scan: {100*min(r['circle_covered'], 1):.0f}%")
+        lines.append(f"Circle covered by the scan: {100*r['circle_covered']:.0f}%" +
+                     ("  WARNING: part of the circle is outside the scan" if r["circle_covered"] < 0.98 else ""))
     for t in (0.1, 0.2, 0.3):
         lines.append(f"  (cutoff {t} m: {100*np.mean(hag[sel] < t):.2f}%)")
     txt = "\n".join(lines); print("\n" + txt)
@@ -495,6 +543,8 @@ def cmd_thin(a):
 def cmd_lai(a):
     las, x, y, z = read_las(a.las)
     L, v, dens = lai_of_points(x, y, z, a.cube, a.k, a.min_cube)
+    if not np.isfinite(L):
+        sys.exit(f"{Path(a.las).name}: not enough data for LAI (too few points, or the scan has no width/height).")
     how = "given" if a.cube else f"rule: max(sqrt({a.k}/{dens:,.0f}), {a.min_cube*100:g} cm)"
     print(f"\n{Path(a.las).name}: {dens:,.0f} points per m2 -> cube size {v*100:.2f} cm ({how})")
     print(f"LAI (Benhao's cube method)  = {L:.3f} m2/m2")
@@ -514,6 +564,28 @@ CODE = ["crop_pipeline.py", "crop_row_splitter.py", "density_based_counter.py", 
         "common.py", "config.yaml"]
 BUG = "min_distance_bins = int(expected_spacing / bin_size)"
 FIX = "min_distance_bins = max(1, int(round(expected_spacing / bin_size)))"
+
+
+def file_fingerprint(paths, extra=None):
+    """Identity of the inputs: name, size and modification time of each file, plus any settings. Cached results are
+    reused only when this is unchanged."""
+    import hashlib
+    h = hashlib.sha256()
+    for p in paths:
+        p = Path(p)
+        st = p.stat()
+        h.update(f"{p.name}|{st.st_size}|{int(st.st_mtime)}".encode())
+    h.update(json.dumps(extra or {}, sort_keys=True).encode())
+    return h.hexdigest()[:16]
+
+
+def code_hash(paths):
+    import hashlib
+    h = hashlib.sha256()
+    for p in paths:
+        if Path(p).exists():
+            h.update(Path(p).read_bytes())
+    return h.hexdigest()[:16]
 
 
 def cmd_crop(a):
@@ -544,7 +616,10 @@ def cmd_crop(a):
         inp = (work / "input" / f"{stem}.las").resolve()
         inp.parent.mkdir(exist_ok=True)
         print("Fix 2: GPS-size coordinates -> local copy with the corner at 0,0 (Benhao's 1 cm binning needs it)")
-        if not inp.exists():
+        src_fp = file_fingerprint([a.las])
+        fp_file = inp.with_suffix(".source.txt")
+        stale = (not inp.exists() or a.redo or not fp_file.exists() or fp_file.read_text().strip() != src_fp)
+        if stale:
             x0, y0, z0 = (float(np.floor(m)) for m in h.mins)
             hdr = laspy.LasHeader(point_format=3, version="1.2"); hdr.scales = [0.001] * 3; hdr.offsets = [0.0] * 3
             with laspy.open(a.las) as r, laspy.open(inp, mode="w", header=hdr) as w:
@@ -552,13 +627,17 @@ def cmd_crop(a):
                     rec = laspy.ScaleAwarePointRecord.zeros(len(p), header=hdr)
                     rec.x, rec.y, rec.z = np.asarray(p.x) - x0, np.asarray(p.y) - y0, np.asarray(p.z) - z0
                     w.write_points(rec)
+            fp_file.write_text(src_fp)
     else:
         print("Fix 2: coordinates already local")
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")   # fix 3: Chinese printing on Windows
     print("Fix 3: UTF-8 output (no Chinese-text crash)")
     summ = work / "row_split_output" / stem / "crop_density_summary.txt"
-    if summ.exists() and not a.redo:
-        print("Density + height already done for this file, reusing it (--redo to run again)")
+    fp = file_fingerprint([a.las], {"crop": a.crop, "code": code_hash([work / f for f in CODE])})
+    fp_path = work / "row_split_output" / stem / "fingerprint.txt"
+    same = summ.exists() and fp_path.exists() and fp_path.read_text().strip() == fp
+    if same and not a.redo:
+        print("Density + height already done for this exact file, crop type and code, reusing it (--redo to run again)")
     else:
         print(f"Running Benhao's crop pipeline ({a.crop}) ... this takes a few minutes")
         with open(work / "log.txt", "a", encoding="utf-8", errors="replace") as fh:
@@ -566,6 +645,7 @@ def cmd_crop(a):
                                stdout=fh, stderr=subprocess.STDOUT, env=env)
         if r.returncode != 0 or not summ.exists():
             sys.exit(f"The crop pipeline failed. See {work / 'log.txt'}")
+        fp_path.write_text(fp)
     t = summ.read_text(encoding="utf-8", errors="replace")
     num = lambda p: (float(m.group(1)) if (m := re.search(p, t)) else None)
     dens, hgt, area = num(r"Average density:\s*([\d.]+)"), num(r"Average height:\s*([\d.]+)"), num(r"Total area:\s*([\d.]+)")
@@ -635,7 +715,11 @@ def cmd_sites(a):
         sel = circle(x, y, spot, s["radius"])
         g = ground_numbers(hag, sel, grid, spot, s["radius"])
         L = layer_numbers(hag, sel)
+        lr = last_returns(las)
+        pgf = (100 * float(np.mean(hag[sel & lr] < THR)) if lr is not None and (sel & lr).any() else float("nan"))
         res.append(dict(name=s["name"], radius_m=s["radius"] if spot else None, inside=spot[2] if spot else True,
+                        circle_covered_pct=round(100 * g["circle_covered"], 1) if spot else 100.0,
+                        pulse_ground_fraction_pct=round(pgf, 3),
                         points=g["points"],
                         points_per_m2=round(g["points_per_m2"], 1), ground_fraction_pct=round(100 * g["ground_fraction"], 3),
                         understory_interception_pct=round(100 * L["understory_interception"], 2),
@@ -645,9 +729,12 @@ def cmd_sites(a):
         prof[s["name"]] = (slice_pts(x, y, hag, spot, a.half, a.width, "ew"), foliage_profile(hag, sel))
         if L["n_below_3m"] < 300:
             print(f"  WARNING: only {L['n_below_3m']} points below 3 m here; the understory number is not reliable")
+        if spot and g["circle_covered"] < 0.98:
+            print(f"  WARNING: only {100*g['circle_covered']:.0f}% of the circle is covered by the scan")
         print(f"  ground fraction {res[-1]['ground_fraction_pct']:.2f}%   understory interception "
               f"{res[-1]['understory_interception_pct']:.1f}%   understory index {res[-1]['understory_index']:.3f}   "
-              f"gap-fraction LAI {res[-1]['lai_gap']:.2f}" + (f" (hand LAI {s['lai_true']})" if s["lai_true"] else ""))
+              f"gap-fraction LAI {res[-1]['lai_gap']:.2f}" + (f" (hand LAI {s['lai_true']})" if s["lai_true"] else "")
+              + (f"   pulse-based ground {pgf:.2f}%" if pgf == pgf else ""))
     with open(d / "sites_results.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(res[0])); w.writeheader(); w.writerows(res)
     print("\n================ SITES (sorted most open -> most closed) ================")
@@ -749,7 +836,7 @@ def cmd_stability(a):
             axs[2].axhline(rr[0]["lai_true"], color=c, ls="--", lw=1)
     for ax, t in zip(axs, ("Ground fraction (%)", "Understory interception (%)", "LAI from gap fraction (dashed = hand)",
                            "Ground points per m² (raw count)")):
-        ax.set_xscale("log"); ax.set_xlabel("Point density (points per m², fewer = flying higher)")
+        ax.set_xscale("log"); ax.set_xlabel("Point density after randomly removing points (per m²)")
         ax.set_ylabel(t); tidy(ax)
     axs[3].set_yscale("log")
     axs[0].legend(fontsize=7, frameon=False)
@@ -823,9 +910,11 @@ def cmd_selftest(a):
     rng = np.random.default_rng(1)
     ok_all = True
 
+    skipped = []
+
     def show(name, got, want, tol):
         nonlocal ok_all
-        ok = abs(got - want) <= tol
+        ok = bool(np.isfinite(got)) and abs(got - want) <= tol
         ok_all &= ok
         print(f"  {'PASS' if ok else 'FAIL'}  {name:<46} got {got:8.3f}   expected {want:8.3f}  (+/- {tol})")
 
@@ -842,7 +931,7 @@ def cmd_selftest(a):
         hag, _ = ground_surface(x, y, z)
         L = layer_numbers(hag, np.ones(len(x), bool))
         show(f"understory {100*pu:g}%", 100 * L["understory_interception"], 100 * pu, 1.5)
-    print("3) Flying higher (keeping 10% of the points) should not change the ratios:")
+    print("3) Random point loss (keeping 10% of the points) should not change the ratios:")
     x, y, z = fake_forest(rng, 600_000, 0.6, 0.3)
     hag, _ = ground_surface(x, y, z)
     L0 = layer_numbers(hag, np.ones(len(x), bool))
@@ -867,7 +956,8 @@ def cmd_selftest(a):
             mine = lai_voxel(*remove_ground_adaptive(xs, ys, zs), v)
             show(f"LAI vs Benhao's code, {v*100:g} cm cubes", mine, ref, 1e-6)
     except ImportError:
-        print("  (leaf_density_estimator.py not in this folder: skipped the direct comparison)")
+        skipped.append("LAI vs Benhao's code")
+        print("  SKIP  LAI vs Benhao's code (leaf_density_estimator.py is not in this folder)")
     print("5) LAI from gap fraction on fake crops (leaves stop the laser with chance 1-exp(-0.5 LAI)):")
     for lai_true in (1.0, 2.5, 4.0):
         x, y, z = fake_forest(rng, 300_000, 0.0, 1 - np.exp(-0.5 * lai_true))
@@ -877,7 +967,12 @@ def cmd_selftest(a):
     print("6) GPS spot -> scan coordinates:")
     E, N, zone = utm_from_latlon(40.1299282, -88.1473646)
     show("UTM zone for Urbana", zone, 16, 0)
-    print("\nALL TESTS PASSED" if ok_all else "\nSOME TESTS FAILED")
+    if not ok_all:
+        print("\nSOME TESTS FAILED")
+    elif skipped:
+        print(f"\nALL RUN TESTS PASSED ({len(skipped)} skipped: {', '.join(skipped)})")
+    else:
+        print("\nALL TESTS PASSED")
     return ok_all
 
 
@@ -929,9 +1024,11 @@ def main(argv=None):
     a = p.parse_args(argv)
     if not a.cmd:
         p.print_help(); return
-    {"selftest": cmd_selftest, "check": cmd_check, "ground": cmd_ground, "layers": cmd_layers, "profile": cmd_profile,
-     "map": cmd_map, "thin": cmd_thin, "lai": cmd_lai, "crop": cmd_crop, "sites": cmd_sites,
-     "stability": cmd_stability, "report": cmd_report}[a.cmd](a)
+    out = {"selftest": cmd_selftest, "check": cmd_check, "ground": cmd_ground, "layers": cmd_layers,
+           "profile": cmd_profile, "map": cmd_map, "thin": cmd_thin, "lai": cmd_lai, "crop": cmd_crop,
+           "sites": cmd_sites, "stability": cmd_stability, "report": cmd_report}[a.cmd](a)
+    if a.cmd == "selftest" and not out:
+        sys.exit(1)                      # a failed self-test must fail the process
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ Usage (Miniforge, corn-density-env, inside D:\Christian\ForestNet\CornField, AFT
     python lai_density_test.py
 
 What it does, for corn fields A, B and soybean field S (the same LAI tiles rerun_2025.py used):
-  1. Randomly keeps 100%, 50%, 25%, 10%, 5%, 2% and 1% of the tile's points. Fewer points = like flying higher.
+  1. Randomly keeps 100%, 50%, 25%, 10%, 5%, 2% and 1% of the tile's points. (Random point loss is only a rough stand-in for flying higher: a real higher flight also changes beam footprint and angles.)
   2. Runs Benhao's LAI method (same ground removal, same cubes, same Beer-Lambert math) at 18 cube sizes, 0.25-10 cm.
   3. For each point density, finds the cube size that gives the hand-measured LAI ("best cube size").
   4. Checks the rule  cube size = sqrt(k / points per m2): if the best cube size times sqrt(point density) stays about
@@ -222,7 +222,7 @@ for name, e in err.items():
     ax.plot(xs, ys, marker=m, color=c, lw=2 if name == "rule" else 1.2,
             label="cube size from the rule" if name == "rule" else f"one {name.replace('fixed ', '')} cube size")
 ax.set_xscale("log"); ax.set_yscale("log")
-ax.set_xlabel("Point density (points per m², fewer = flying higher)"); ax.set_ylabel("Average LAI error (%)")
+ax.set_xlabel("Point density after randomly removing points (per m²)"); ax.set_ylabel("Average LAI error (%)")
 ax.set_title("LAI error vs point density", fontsize=10)
 ax.legend(fontsize=8, frameon=False)
 for sp in ("top", "right"):

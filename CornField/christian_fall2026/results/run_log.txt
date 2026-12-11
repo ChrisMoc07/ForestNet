@@ -1,0 +1,334 @@
+Review rerun Fri 12/11/2026  2:53:06.58 
+python 3.10.22 numpy 2.2.6 scipy 1.15.2 laspy 2.7.0 matplotlib 3.10.9
+  
+===== 1 regression tests ===== 
+PASS  test_circle_coverage_counts_the_whole_circle
+PASS  test_failed_selftest_exits_nonzero
+PASS  test_fingerprint_changes_when_input_changes
+PASS  test_lai_flat_empty_and_zero_width_do_not_crash
+PASS  test_partial_circle_is_detected_for_biomass
+PASS  test_pulse_based_ground_uses_last_returns
+PASS  test_trunk_scoring_is_one_to_one
+
+7 passed, 0 failed
+  
+===== 2 selftest ===== 
+1) Ground fraction on fake forests (known answers):
+  PASS  ground fraction 30%                            got   29.201   expected   30.000  (+/- 1.7)
+  PASS  ground fraction 20%                            got   19.591   expected   20.000  (+/- 1.2)
+  PASS  ground fraction 10%                            got    9.769   expected   10.000  (+/- 0.7)
+  PASS  ground fraction 5%                             got    4.898   expected    5.000  (+/- 0.45)
+  PASS  ground fraction 2%                             got    1.952   expected    2.000  (+/- 0.3)
+2) Understory interception on fake forests (known answers):
+  PASS  understory 60%                                 got   59.298   expected   60.000  (+/- 1.5)
+  PASS  understory 30%                                 got   29.187   expected   30.000  (+/- 1.5)
+  PASS  understory 10%                                 got    9.666   expected   10.000  (+/- 1.5)
+3) Random point loss (keeping 10% of the points) should not change the ratios:
+  PASS  ground fraction, 10% vs 100% of points         got   27.687   expected   27.220  (+/- 0.6)
+  PASS  understory, 10% vs 100% of points              got   29.248   expected   29.072  (+/- 2.0)
+4) LAI matches Benhao's method:
+  PASS  LAI vs Benhao's code, 1 cm cubes               got    4.883   expected    4.883  (+/- 1e-06)
+  PASS  LAI vs Benhao's code, 2 cm cubes               got   19.516   expected   19.516  (+/- 1e-06)
+5) LAI from gap fraction on fake crops (leaves stop the laser with chance 1-exp(-0.5 LAI)):
+  PASS  gap-fraction LAI 1                             got    1.059   expected    1.000  (+/- 0.1)
+  PASS  gap-fraction LAI 2.5                           got    2.544   expected    2.500  (+/- 0.25)
+  PASS  gap-fraction LAI 4                             got    4.043   expected    4.000  (+/- 0.4)
+6) GPS spot -> scan coordinates:
+  PASS  UTM zone for Urbana                            got   16.000   expected   16.000  (+/- 0)
+
+ALL TESTS PASSED
+selftest exit code 0 
+  
+===== 3 return metadata of the real scans ===== 
+
+trees_1118_A.las
+  points:              4,965,775
+  size:                48.8 m x 43.0 m (1,789 m2 with points)
+  points per m2:       2,776
+  height above ground: median 5.84 m, top (98%) 15.95 m
+  ground fraction:     17.78% of points within 0.2 m of the ground
+  coordinate system:   not stored in the file
+  LAI cube size (rule): 2.52 cm
+  laser returns:       up to 1 per pulse; 0.0% of points come from pulses with more than one return
+  pulse-based ground fraction (last returns only): 17.78%
+  looks good
+
+trees_1118_C.las
+  points:              5,327,625
+  size:                52.2 m x 46.0 m (1,743 m2 with points)
+  points per m2:       3,057
+  height above ground: median 11.35 m, top (98%) 22.01 m
+  ground fraction:     2.10% of points within 0.2 m of the ground
+  coordinate system:   not stored in the file
+  LAI cube size (rule): 2.40 cm
+  laser returns:       up to 1 per pulse; 0.0% of points come from pulses with more than one return
+  pulse-based ground fraction (last returns only): 2.10%
+  looks good
+
+ifarm_corn.las
+  points:              98,367,141
+  size:                30.0 m x 30.0 m (960 m2 with points)
+  points per m2:       102,466
+  height above ground: median 2.20 m, top (98%) 2.91 m
+  ground fraction:     5.11% of points within 0.2 m of the ground
+  coordinate system:   not stored in the file
+  LAI cube size (rule): 0.50 cm
+  laser returns:       no return numbers in this file (only the all-returns ground fraction is possible)
+  looks good
+  
+===== 4 sites 6.1 m and 10 m (coverage + pulse-based ground fraction) ===== 
+
+===== A (trees_1118_A.las) =====
+Spot -> x 402246.06, y 4442809.03 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 2.69%   understory interception 17.8%   understory index 0.196   gap-fraction LAI 7.23   pulse-based ground 2.69%
+
+===== B (trees_1118_B.las) =====
+Spot -> x 402229.98, y 4442751.10 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 1.01%   understory interception 43.0%   understory index 0.563   gap-fraction LAI 9.19   pulse-based ground 1.01%
+
+===== C (trees_1118_C.las) =====
+Spot -> x 402218.61, y 4442736.89 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 0.28%   understory interception 83.5%   understory index 1.803   gap-fraction LAI 11.72   pulse-based ground 0.29%
+
+===== D (trees_1118_D.las) =====
+Spot -> x 402274.51, y 4442733.62 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 2.17%   understory interception 33.1%   understory index 0.402   gap-fraction LAI 7.66   pulse-based ground 2.17%
+
+===== E (trees_1118_E.las) =====
+Spot -> x 402394.98, y 4442782.08 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 4.71%   understory interception 11.0%   understory index 0.117   gap-fraction LAI 6.11   pulse-based ground 4.71%
+
+================ SITES (sorted most open -> most closed) ================
+site       pts/m2  ground %  underst. %  underst. idx   top m
+E            8452     4.71%       11.0%         0.117    16.7
+A            7714     2.69%       17.8%         0.196    16.7
+D           10926     2.17%       33.1%         0.402    23.9
+B            9387     1.01%       43.0%         0.563    16.8
+C           10506     0.28%       83.5%         1.803    24.4
+
+Saved in lidar_tools_out\tags_1118: sites_results.csv, sites_ranking.png, sites_profiles.png, sites_vegetation_by_height.png (+ .pdf)
+
+===== A (trees_1118_A.las) =====
+Spot -> x 402246.06, y 4442809.03 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 3.43%   understory interception 26.8%   understory index 0.312   gap-fraction LAI 6.75   pulse-based ground 3.43%
+
+===== B (trees_1118_B.las) =====
+Spot -> x 402229.98, y 4442751.10 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 1.14%   understory interception 39.6%   understory index 0.504   gap-fraction LAI 8.96   pulse-based ground 1.14%
+
+===== C (trees_1118_C.las) =====
+Spot -> x 402218.61, y 4442736.89 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 1.19%   understory interception 66.3%   understory index 1.087   gap-fraction LAI 8.87   pulse-based ground 1.19%
+
+===== D (trees_1118_D.las) =====
+Spot -> x 402274.51, y 4442733.62 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 1.75%   understory interception 51.4%   understory index 0.721   gap-fraction LAI 8.09   pulse-based ground 1.75%
+
+===== E (trees_1118_E.las) =====
+Spot -> x 402394.98, y 4442782.08 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+  ground fraction 9.86%   understory interception 6.1%   understory index 0.063   gap-fraction LAI 4.63   pulse-based ground 9.86%
+
+================ SITES (sorted most open -> most closed) ================
+site       pts/m2  ground %  underst. %  underst. idx   top m
+E            5416     9.86%        6.1%         0.063    17.4
+A            6232     3.43%       26.8%         0.312    16.5
+D            8162     1.75%       51.4%         0.721    24.5
+C            7502     1.19%       66.3%         1.087    24.1
+B            6645     1.14%       39.6%         0.504    16.7
+
+Saved in lidar_tools_out\tags_1118_r10: sites_results.csv, sites_ranking.png, sites_profiles.png, sites_vegetation_by_height.png (+ .pdf)
+  
+===== 5 trees and biomass (both finders, partial circles handled) ===== 
+trees_1118_A.las: trunks already found for this exact file, settings and code, reusing it
+  7 trunks found in the whole scan
+trees_1118_B.las: trunks already found for this exact file, settings and code, reusing it
+  2 trunks found in the whole scan
+trees_1118_C.las: trunks already found for this exact file, settings and code, reusing it
+  1 trunks found in the whole scan
+trees_1118_D.las: trunks already found for this exact file, settings and code, reusing it
+  0 trunks found in the whole scan
+trees_1118_E.las: trunks already found for this exact file, settings and code, reusing it
+  2 trunks found in the whole scan
+
+A:
+Spot -> x 402246.06, y 4442809.03 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+B:
+Spot -> x 402229.98, y 4442751.10 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+C:
+Spot -> x 402218.61, y 4442736.89 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+D:
+Spot -> x 402274.51, y 4442733.62 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+E:
+Spot -> x 402394.98, y 4442782.08 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+================ TREES AND BIOMASS (stack finder, Jenkins 2003, mixed_hardwood; checked trunks only) ================
+site    circle  trees  stems/ha   mean DBH  basal m2/ha  biomass Mg/ha  mean ht
+A         6.1m      1        86     46.9cm         14.8          101.3    17.2m
+A          10m      4       127     22.3cm          7.0           43.4    13.6m
+A          20m      7         -     23.1cm            -              -    13.8m  (only 97% of the circle is in the scan; per-ha numbers left out)
+B         6.1m      0         0        -cm          0.0            0.0       -m
+B          10m      1        32     21.0cm          1.1            5.1    16.4m
+B          20m      1         -     21.0cm            -              -    16.4m  (only 98% of the circle is in the scan; per-ha numbers left out)
+C         6.1m      0         0        -cm          0.0            0.0       -m
+C          10m      0         0        -cm          0.0            0.0       -m
+C          20m      1         8     40.0cm          1.0            6.4    18.4m
+D         6.1m      0         0        -cm          0.0            0.0       -m
+D          10m      0         0        -cm          0.0            0.0       -m
+D          20m      0         0        -cm          0.0            0.0       -m
+E         6.1m      1        86     29.4cm          5.8           31.9    18.7m
+E          10m      1        32     29.4cm          2.2           11.9    18.7m
+E          20m      2         -     28.4cm            -              -    15.7m  (only 97% of the circle is in the scan; per-ha numbers left out)
+
+Saved in lidar_tools_out\tags_1118_biomass: biomass_results.csv, biomass_trees.csv, biomass_by_site.png, tree_maps.png (+ .pdf)
+Check pictures: lidar_tools_out\tags_1118_biomass\trunk_check_<scan>.png (every red circle should sit on a real trunk).
+Tree maps: filled = passed the circle-fit check, hollow dotted = rough guess (not used unless --keep-all).
+DBH is not yet checked against tape measurements; trees hidden under other crowns can be missed.
+trees_1118_A.las: trunks already found, reusing it (--redo to run again)
+  6 trees in the whole scan; trunk circle fit error: median 21.9 cm
+  2 of 6 trunks pass the strict circle-fit check (fit error <= 7 cm, >= 30% of points on the circle)
+trees_1118_B.las: trunks already found, reusing it (--redo to run again)
+  16 trees in the whole scan; trunk circle fit error: median 21.1 cm
+  0 of 16 trunks pass the strict circle-fit check (fit error <= 7 cm, >= 30% of points on the circle)
+trees_1118_C.las: trunks already found, reusing it (--redo to run again)
+  7 trees in the whole scan; trunk circle fit error: median 20.7 cm
+  0 of 7 trunks pass the strict circle-fit check (fit error <= 7 cm, >= 30% of points on the circle)
+trees_1118_D.las: trunks already found, reusing it (--redo to run again)
+  13 trees in the whole scan; trunk circle fit error: median 20.9 cm
+  1 of 13 trunks pass the strict circle-fit check (fit error <= 7 cm, >= 30% of points on the circle)
+trees_1118_E.las: trunks already found, reusing it (--redo to run again)
+  4 trees in the whole scan; trunk circle fit error: median 12.4 cm
+  2 of 4 trunks pass the strict circle-fit check (fit error <= 7 cm, >= 30% of points on the circle)
+
+A:
+Spot -> x 402246.06, y 4442809.03 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+B:
+Spot -> x 402229.98, y 4442751.10 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+C:
+Spot -> x 402218.61, y 4442736.89 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+D:
+Spot -> x 402274.51, y 4442733.62 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+E:
+Spot -> x 402394.98, y 4442782.08 (GPS -> UTM zone 16N (built-in formula)): inside the scan
+
+================ TREES AND BIOMASS (benhao finder, Jenkins 2003, mixed_hardwood; all trunks) ================
+site    circle  trees  stems/ha   mean DBH  basal m2/ha  biomass Mg/ha  mean ht
+A         6.1m      1        86     42.9cm         12.3           81.0    17.8m
+A          10m      1        32     42.9cm          4.6           30.2    17.8m
+A          20m      5         -     90.8cm            -              -    13.6m  (only 97% of the circle is in the scan; per-ha numbers left out)
+B         6.1m      2       171     92.9cm        117.9         1140.2    17.2m
+B          10m      5       159    101.8cm        131.9         1334.6    16.7m
+B          20m     16         -     99.8cm            -              -    14.0m  (only 98% of the circle is in the scan; per-ha numbers left out)
+C         6.1m      1        86    106.6cm         76.3          778.2    19.6m
+C          10m      2        64    111.2cm         62.0          646.0    18.4m
+C          20m      6        48     97.0cm         36.1          357.6    18.3m
+D         6.1m      1        86     80.3cm         43.3          384.8    24.2m
+D          10m      2        64     60.9cm         20.4          170.9    23.2m
+D          20m      9        72     84.6cm         42.7          407.1    16.3m
+E         6.1m      0         0        -cm          0.0            0.0       -m
+E          10m      1        32     59.8cm          8.9           68.9    18.1m
+E          20m      4         -     87.5cm            -              -    13.9m  (only 97% of the circle is in the scan; per-ha numbers left out)
+
+Saved in lidar_tools_out\tags_1118_biomass_benhao: biomass_results.csv, biomass_trees.csv, biomass_by_site.png, tree_maps.png (+ .pdf)
+Check Benhao's pictures in dbh_runs\<scan>\run_*\diagnostics: every circle should sit on a real trunk.
+Tree maps: filled = passed the circle-fit check, hollow dotted = rough guess (not used unless --keep-all).
+DBH is not yet checked against tape measurements; trees hidden under other crowns can be missed.
+  
+===== 6 fake tests + trunk benchmark (several minutes) ===== 
+1) Ground fraction on fake forests
+   should be  30.0%  found  29.20%
+   should be  20.0%  found  19.59%
+   should be  10.0%  found   9.77%
+   should be   5.0%  found   4.90%
+   should be   2.0%  found   1.95%
+2) Understory on fake forests
+   should be  60.0%  found  59.30%
+   should be  45.0%  found  44.21%
+   should be  30.0%  found  29.18%
+   should be  20.0%  found  19.32%
+   should be  10.0%  found   9.55%
+3) Random point loss: thinning one fake forest
+      625 pts/m2: ground 26.95%  understory 29.26%  ground pts/m2  168.5
+      312 pts/m2: ground 27.03%  understory 29.24%  ground pts/m2   84.5
+      156 pts/m2: ground 27.28%  understory 29.25%  ground pts/m2   42.6
+       62 pts/m2: ground 27.58%  understory 29.30%  ground pts/m2   17.2
+       31 pts/m2: ground 27.51%  understory 29.71%  ground pts/m2    8.6
+       12 pts/m2: ground 27.57%  understory 29.13%  ground pts/m2    3.4
+4) LAI from gap fraction on fake crops
+   should be  0.5  found  0.56
+   should be  1.0  found  1.06
+   should be  2.0  found  2.06
+   should be  3.0  found  3.05
+   should be  4.0  found  4.05
+   should be  5.0  found  5.04
+5) Cube LAI matches Benhao's code
+   0.5 cm: Benhao 1.214303  mine 1.214303
+   1 cm: Benhao 4.870088  mine 4.870088
+   2 cm: Benhao 19.471605  mine 19.471605
+6) Trunk finders on a fake cluttered forest (25 trees, 250 shrubs, branches)
+   Stack of circles (mine)            real 18/25  fake  0  DBH error median   0.1 cm (worst   0.4)  biomass within 20 m   80.1 Mg/ha (true 102.7)
+   Benhao's (everything it returns)   real  8/25  fake  7  DBH error median  15.6 cm (worst  91.2)  biomass within 20 m  570.9 Mg/ha (true 102.7)
+   Benhao's (strict fits only)        real  4/25  fake  3  DBH error median   0.3 cm (worst   0.6)  biomass within 20 m  301.1 Mg/ha (true 102.7)
+7) Trunk benchmark: 6 conditions x 5 fake scenes (several minutes)
+   baseline                     seed 1: stack (mine) 23/25 found, 1 fake  Benhao all 9/25 found, 8 fake  Benhao strict 3/25 found, 1 fake
+   baseline                     seed 2: stack (mine) 20/25 found, 0 fake  Benhao all 8/25 found, 7 fake  Benhao strict 2/25 found, 1 fake
+   baseline                     seed 3: stack (mine) 19/25 found, 0 fake  Benhao all 10/25 found, 6 fake  Benhao strict 3/25 found, 1 fake
+   baseline                     seed 4: stack (mine) 18/25 found, 0 fake  Benhao all 9/25 found, 5 fake  Benhao strict 2/25 found, 0 fake
+   baseline                     seed 5: stack (mine) 22/25 found, 0 fake  Benhao all 10/25 found, 9 fake  Benhao strict 2/25 found, 0 fake
+   noisy trunks (2 cm)          seed 1: stack (mine) 17/25 found, 0 fake  Benhao all 15/25 found, 1 fake  Benhao strict 5/25 found, 1 fake
+   noisy trunks (2 cm)          seed 2: stack (mine) 16/25 found, 0 fake  Benhao all 9/25 found, 5 fake  Benhao strict 3/25 found, 1 fake
+   noisy trunks (2 cm)          seed 3: stack (mine) 16/25 found, 0 fake  Benhao all 16/25 found, 2 fake  Benhao strict 6/25 found, 1 fake
+   noisy trunks (2 cm)          seed 4: stack (mine) 17/25 found, 0 fake  Benhao all 15/25 found, 3 fake  Benhao strict 4/25 found, 1 fake
+   noisy trunks (2 cm)          seed 5: stack (mine) 19/25 found, 0 fake  Benhao all 15/25 found, 2 fake  Benhao strict 7/25 found, 0 fake
+   less trunk visible (40%)     seed 1: stack (mine) 21/25 found, 0 fake  Benhao all 8/25 found, 7 fake  Benhao strict 3/25 found, 1 fake
+   less trunk visible (40%)     seed 2: stack (mine) 21/25 found, 1 fake  Benhao all 7/25 found, 9 fake  Benhao strict 3/25 found, 1 fake
+   less trunk visible (40%)     seed 3: stack (mine) 18/25 found, 0 fake  Benhao all 8/25 found, 7 fake  Benhao strict 3/25 found, 1 fake
+   less trunk visible (40%)     seed 4: stack (mine) 18/25 found, 0 fake  Benhao all 10/25 found, 8 fake  Benhao strict 4/25 found, 2 fake
+   less trunk visible (40%)     seed 5: stack (mine) 22/25 found, 0 fake  Benhao all 12/25 found, 8 fake  Benhao strict 3/25 found, 0 fake
+   dense shrubs (500)           seed 1: stack (mine) 16/25 found, 1 fake  Benhao all 8/25 found, 7 fake  Benhao strict 2/25 found, 0 fake
+   dense shrubs (500)           seed 2: stack (mine) 17/25 found, 1 fake  Benhao all 3/25 found, 12 fake  Benhao strict 0/25 found, 1 fake
+   dense shrubs (500)           seed 3: stack (mine) 21/25 found, 1 fake  Benhao all 11/25 found, 6 fake  Benhao strict 1/25 found, 0 fake
+   dense shrubs (500)           seed 4: stack (mine) 14/25 found, 0 fake  Benhao all 4/25 found, 8 fake  Benhao strict 0/25 found, 0 fake
+   dense shrubs (500)           seed 5: stack (mine) 17/25 found, 1 fake  Benhao all 11/25 found, 7 fake  Benhao strict 2/25 found, 0 fake
+   steep slope (15%)            seed 1: stack (mine) 24/25 found, 0 fake  Benhao all 11/25 found, 6 fake  Benhao strict 4/25 found, 2 fake
+   steep slope (15%)            seed 2: stack (mine) 20/25 found, 0 fake  Benhao all 7/25 found, 7 fake  Benhao strict 2/25 found, 0 fake
+   steep slope (15%)            seed 3: stack (mine) 22/25 found, 0 fake  Benhao all 11/25 found, 7 fake  Benhao strict 3/25 found, 1 fake
+   steep slope (15%)            seed 4: stack (mine) 19/25 found, 0 fake  Benhao all 11/25 found, 6 fake  Benhao strict 2/25 found, 2 fake
+   steep slope (15%)            seed 5: stack (mine) 21/25 found, 0 fake  Benhao all 10/25 found, 8 fake  Benhao strict 3/25 found, 0 fake
+   crowded trees (2 m apart)    seed 1: stack (mine) 31/40 found, 0 fake  Benhao all 6/40 found, 8 fake  Benhao strict 0/40 found, 0 fake
+   crowded trees (2 m apart)    seed 2: stack (mine) 35/40 found, 1 fake  Benhao all 13/40 found, 5 fake  Benhao strict 5/40 found, 0 fake
+   crowded trees (2 m apart)    seed 3: stack (mine) 34/40 found, 1 fake  Benhao all 16/40 found, 4 fake  Benhao strict 4/40 found, 1 fake
+   crowded trees (2 m apart)    seed 4: stack (mine) 30/40 found, 0 fake  Benhao all 7/40 found, 8 fake  Benhao strict 1/40 found, 0 fake
+   crowded trees (2 m apart)    seed 5: stack (mine) 31/40 found, 0 fake  Benhao all 7/40 found, 6 fake  Benhao strict 3/40 found, 1 fake
+
+   condition                   finder             precision      recall   DBH error  biomass err
+   baseline                    stack (mine)       0.99+-0.02   0.82+-0.07     0.1 cm      -18%+-8
+   baseline                    Benhao all         0.57+-0.05   0.37+-0.03    33.7 cm     +136%+-62
+   baseline                    Benhao strict      0.83+-0.14   0.10+-0.02     0.3 cm      -76%+-31
+   noisy trunks (2 cm)         stack (mine)       1.00+-0.00   0.68+-0.04     0.6 cm      -31%+-13
+   noisy trunks (2 cm)         Benhao all         0.84+-0.10   0.56+-0.10    30.1 cm     +172%+-50
+   noisy trunks (2 cm)         Benhao strict      0.85+-0.08   0.20+-0.06     0.7 cm      -45%+-38
+   less trunk visible (40%)    stack (mine)       0.99+-0.02   0.80+-0.07     0.7 cm      -20%+-5
+   less trunk visible (40%)    Benhao all         0.53+-0.05   0.36+-0.07    28.5 cm     +162%+-62
+   less trunk visible (40%)    Benhao strict      0.78+-0.11   0.13+-0.02     2.3 cm      -47%+-56
+   dense shrubs (500)          stack (mine)       0.96+-0.02   0.68+-0.09     0.1 cm      -31%+-17
+   dense shrubs (500)          Benhao all         0.47+-0.17   0.30+-0.14    44.0 cm     +188%+-66
+   dense shrubs (500)          Benhao strict      0.60+-0.49   0.04+-0.04     0.2 cm      -95%+-5
+   steep slope (15%)           stack (mine)       1.00+-0.00   0.85+-0.07     0.1 cm       -7%+-6
+   steep slope (15%)           Benhao all         0.59+-0.06   0.40+-0.06    33.1 cm     +184%+-60
+   steep slope (15%)           Benhao strict      0.78+-0.19   0.11+-0.03     0.2 cm      -52%+-50
+   crowded trees (2 m apart)   stack (mine)       0.99+-0.01   0.81+-0.05     0.1 cm      -18%+-7
+   crowded trees (2 m apart)   Benhao all         0.59+-0.14   0.24+-0.10    32.4 cm      +43%+-42
+   crowded trees (2 m apart)   Benhao strict      0.71+-0.37   0.07+-0.05     3.7 cm      -92%+-6
+
+Saved in fake_tests_out: fake_tests.csv/.png, fake_trunks.csv/.png, trunk_check_fake_forest.png, trunk_benchmark.csv, trunk_benchmark_summary.csv, trunk_benchmark.png, environment.json
+Package versions are saved in environment.json: RANSAC uses random numbers, so other versions can differ slightly.
+  
+===== done ===== 

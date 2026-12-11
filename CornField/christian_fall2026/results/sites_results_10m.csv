@@ -1,6 +1,6 @@
-name,radius_m,inside,points,points_per_m2,ground_fraction_pct,understory_interception_pct,understory_index,returns_below_3m_pct,canopy_top_m,lai_gap,lai_true
-A,10.0,True,1981828,6232.2,3.427,26.8,0.3119,8.24,16.52,6.747,
-B,10.0,True,2093220,6645.1,1.136,39.62,0.5045,2.02,16.7,8.956,
-C,10.0,True,2333069,7501.8,1.188,66.26,1.0866,3.94,24.13,8.865,
-D,10.0,True,2546646,8162.3,1.752,51.38,0.7212,3.91,24.48,8.089,
-E,10.0,True,1695158,5415.8,9.859,6.13,0.0633,16.21,17.35,4.634,
+name,radius_m,inside,circle_covered_pct,pulse_ground_fraction_pct,points,points_per_m2,ground_fraction_pct,understory_interception_pct,understory_index,returns_below_3m_pct,canopy_top_m,lai_gap,lai_true
+A,10.0,True,100.0,3.427,1981828,6232.2,3.427,26.8,0.3119,8.24,16.52,6.747,
+B,10.0,True,100.0,1.136,2093220,6645.1,1.136,39.62,0.5045,2.02,16.7,8.956,
+C,10.0,True,99.0,1.188,2333069,7501.8,1.188,66.26,1.0866,3.94,24.13,8.865,
+D,10.0,True,99.3,1.752,2546646,8162.3,1.752,51.38,0.7212,3.91,24.48,8.089,
+E,10.0,True,99.6,9.859,1695158,5415.8,9.859,6.13,0.0633,16.21,17.35,4.634,

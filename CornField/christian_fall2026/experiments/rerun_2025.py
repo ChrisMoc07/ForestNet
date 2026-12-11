@@ -1,6 +1,12 @@
 r"""
-Rerun last year's (2025) fields through Benhao's crop code two ways, and make the 3-bar-group chart
-(ground truth vs Benhao's settings vs my settings) for the end-of-semester slides.
+Approximate replication of the GreenScatter 2025 crop results (paper Figure 21): runs Benhao's crop code two ways on
+30 x 30 m squares rebuilt from his Terra exports, and makes the 3-bar-group chart (ground truth vs Benhao's settings vs
+mine).
+
+IMPORTANT (what this can and cannot show): Benhao's hand-cut evaluation areas are lost, so these squares are NOT the
+exact areas behind the paper's numbers, and soybean square S is compared to the AVERAGE of the paper's two soybean
+plots (D, E) because which plot it matches is unknown. The errors below are therefore an approximate check that the
+pipeline still behaves like the paper, not a like-for-like comparison with it.
 
 Usage (Miniforge, corn-density-env, inside D:\Christian\ForestNet\CornField):
     python rerun_2025.py                 run everything (both runs, all fields)
@@ -9,10 +15,12 @@ Usage (Miniforge, corn-density-env, inside D:\Christian\ForestNet\CornField):
     python rerun_2025.py --redo          recompute everything (normally finished fields and LAI results are reused)
 
 The two runs (each in its own folder, so nothing in row_split_output\ is touched):
-    runs_2025\benhao  Benhao's original code: height_based_counter_backup.py (before my tile-bug fix) and his
-                      LAI cube size for each field (read from his saved results: A 5.5 mm, B 4.5 mm, D 5 mm, E 4.5 mm)
-    runs_2025\mine    my code: tile-bug fix, and ONE cube size for every field. It tries 0.5, 1 and 2 cm and keeps
-                      the one with the smallest average LAI error against ground truth.
+    runs_2025\benhao  Benhao's original code (his height_based_counter.py line from commit b4d6bf9, i.e. WITHOUT my
+                      tile fix; rebuilt automatically, no backup file needed) and his LAI cube size for each field
+                      (read from his saved results: A 5.5 mm, B 4.5 mm, D 5 mm, E 4.5 mm)
+    runs_2025\mine    my code: tile-bug fix, and ONE cube size for every field, chosen from 0.5 / 1 / 2 cm.
+                      Calibration and evaluation are kept apart: each field's LAI uses the size that worked best on the
+                      OTHER fields (leave-one-field-out). With only three fields this is still a very small test.
 
 Fields (GreenScatter paper, Figure 21) and the .las files Benhao used:
     A corn     ifarm_corn.las            B corn     morrow_plots.las        C corn  0822_corn.las
@@ -79,17 +87,37 @@ def setup(name):
             shutil.copy2(HERE / f, d / f)
         else:
             print(f"  WARNING: {f} not found in {HERE}")
+    hb = d / "height_based_counter.py"
+    t = hb.read_text(encoding="utf-8") if hb.exists() else ""
     if name == "benhao":
-        backup = HERE / "height_based_counter_backup.py"
-        if backup.exists():
-            shutil.copy2(backup, d / "height_based_counter.py")
-            print("  benhao run: using height_based_counter_backup.py (his original, before the tile fix)")
-        else:
-            print("  WARNING: height_based_counter_backup.py not found, benhao run uses the current (fixed) file")
+        # Benhao's original line (ForestNet commit b4d6bf9), so his run really has the tile bug
+        if FIXED_LINE in t:
+            hb.write_text(t.replace(FIXED_LINE, ORIGINAL_LINE), encoding="utf-8")
+        if ORIGINAL_LINE not in hb.read_text(encoding="utf-8"):
+            sys.exit("Could not rebuild Benhao's original height_based_counter.py (line not found).")
+        print("  benhao run: Benhao's original height_based_counter.py line (commit b4d6bf9, before the tile fix)")
+    else:
+        if ORIGINAL_LINE in t:
+            hb.write_text(t.replace(ORIGINAL_LINE, FIXED_LINE), encoding="utf-8")
+        print("  mine run: height_based_counter.py with the tile fix")
     return d
 
 
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")   # Benhao's code prints Chinese text
+ORIGINAL_LINE = "min_distance_bins = int(expected_spacing / bin_size)"
+FIXED_LINE = "min_distance_bins = max(1, int(round(expected_spacing / bin_size)))"
+
+
+def fingerprint(path, d):
+    """Input file (name, size, time) + the run's code: cached results are reused only if both are unchanged."""
+    import hashlib
+    h = hashlib.sha256()
+    st = Path(path).stat()
+    h.update(f"{Path(path).name}|{st.st_size}|{int(st.st_mtime)}".encode())
+    for f in CODE:
+        if (d / f).exists():
+            h.update((d / f).read_bytes())
+    return h.hexdigest()[:16]
 
 
 def run(cmd, cwd, log):
@@ -162,17 +190,10 @@ def lai_cached(d, stem, tile, size):
     """Same as lai(), but remembers finished results so a rerun only does what is new (delete lai_cache.json or
     use --redo to recompute everything)."""
     import json
-    # LAI results already computed on the lab PC on 12/9 (same squares, same code), so they are not redone
-    seed = {"benhao|ifarm_corn|tile_1_1|0.0055": [4.007025873991207, "tile_1_1"],
-            "benhao|morrow_plots|tile_1_0|0.0045": [1.8513531502336424, "tile_1_0"],
-            "mine|ifarm_corn|tile_1_1|0.005": [3.350030118740327, "tile_1_1"],
-            "mine|ifarm_corn|tile_1_1|0.01": [11.694891030339177, "tile_1_1"],
-            "mine|ifarm_corn|tile_1_1|0.02": [27.63107700493299, "tile_1_1"],
-            "mine|morrow_plots|tile_1_0|0.005": [2.2782853056969237, "tile_1_0"],
-            "mine|morrow_plots|tile_1_0|0.01": [8.495282649724496, "tile_1_0"],
-            "mine|morrow_plots|tile_1_0|0.02": [24.25959079990296, "tile_1_0"]}
-    cache = json.loads(CACHE.read_text()) if CACHE.exists() else seed
-    key = f"{d.name}|{stem}|{tile}|{size}"
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    tfile = sorted((d / "row_split_output" / stem / tile).glob("*_full.las"))
+    tid = f"{tfile[0].stat().st_size}|{int(tfile[0].stat().st_mtime)}" if tfile else "none"
+    key = f"{d.name}|{stem}|{tile}|{size}|{tid}"      # the tile file itself is part of the key
     if key in cache and "--redo" not in sys.argv:
         return cache[key][0], cache[key][1]
     v, t = lai(d, stem, tile, size)
@@ -204,13 +225,21 @@ for name in ("benhao", "mine"):
     d = setup(name)
     for k in fields:
         stem, crop = FIELDS[k][0], FIELDS[k][1]
-        done_before = read_summary(d, stem)[0] is not None and "--redo" not in sys.argv
+        fp_file = d / "row_split_output" / stem / "fingerprint.txt"
+        fp = fingerprint(files[k], d)
+        have = read_summary(d, stem)[0] is not None
+        if have and not fp_file.exists() and "--redo" not in sys.argv:
+            fp_file.write_text(fp)       # result from before fingerprints existed: adopt it once, said out loud
+            print(f"  Field {k}: earlier result has no fingerprint yet; adopting it (use --redo to recompute)")
+        done_before = (have and "--redo" not in sys.argv and fp_file.exists() and fp_file.read_text().strip() == fp)
         if done_before:
             print(f"  Field {k} ({stem}): density + height already done, reusing it")
         elif not skip_pipeline:
             print(f"  Field {k} ({stem}): density + height ... (several minutes)")
             if not run(["crop_pipeline.py", files[k], "--crop", crop], d, d / "log.txt"):
                 print(f"    crop_pipeline FAILED, see {d / 'log.txt'}")
+            else:
+                fp_file.write_text(fp)
         dens, hgt, area = read_summary(d, stem)
         res[k][f"{name}_density"], res[k][f"{name}_height"], res[k][f"{name}_area"] = dens, hgt, area
         print(f"    density {dens}, height {hgt}, area {area} m2")
@@ -241,15 +270,24 @@ if any(f"mine_LAI_{MY_SIZES[0]}" in res[k] for k in fields):
             errs[s] = sum(e) / len(e)
     if errs:
         best = min(errs, key=errs.get)
-        print("\nMy one cube size, average LAI error vs ground truth: " +
-              ", ".join(f"{s*100:g} cm {v:.1f}%" for s, v in errs.items()) + f"  -> using {best*100:g} cm")
+        print("\nCube size chosen on ALL fields (calibration only, optimistic): " +
+              ", ".join(f"{s*100:g} cm {v:.1f}%" for s, v in errs.items()) + f"  -> {best*100:g} cm")
+        # evaluation: each field gets the size that was best on the OTHER fields (leave-one-field-out)
+        lai_fields = [k for k in fields if k in GT["LAI"]]
         for k in fields:
-            res[k]["mine_LAI"] = res[k].get(f"mine_LAI_{best}")
+            others = [o for o in lai_fields if o != k]
+            e_o = {s: np.mean([abs(pct(res[o].get(f"mine_LAI_{s}"), GT["LAI"][o])) for o in others
+                               if res[o].get(f"mine_LAI_{s}") is not None]) for s in MY_SIZES} if others else {}
+            s_k = min(e_o, key=e_o.get) if e_o else best
+            res[k]["mine_LAI"] = res[k].get(f"mine_LAI_{s_k}")
+            res[k]["mine_LAI_size"] = s_k
+            if k in GT["LAI"]:
+                print(f"  leave-one-field-out: field {k} uses {s_k*100:g} cm (chosen on {', '.join(others)})")
 
 # table + csv
 RUNS.mkdir(exist_ok=True)
 rows = []
-print("\n================ RESULTS (error vs ground truth) ================")
+print("\n================ RESULTS (error vs ground truth; approximate replication, see the note at the top) ================")
 for metric in ("LAI", "density", "height"):
     print(f"\n{metric}:   field   ground truth   Benhao's settings   my settings")
     for k in fields:

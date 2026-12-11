@@ -5,14 +5,15 @@
 Hi! This is my fork of [Benhao Lu's ForestNet](https://github.com/lbh930/ForestNet). I spent the fall semester
 working with drone LiDAR for Luke's radar research, and these are the tools I built along the way.
 
-In short, I did three things:
+In short, I did four things:
 
 1. **Built a way to measure how open a forest canopy is** from a drone scan (the "ground fraction").
 2. **Made side-view pictures** of the forest around each radar tag for Luke's paper.
-3. **Reran last year's crop fields** from the GreenScatter paper (SenSys 2026) to check that Benhao's pipeline
-   still gives the same results, and fixed a bug I found along the way.
+3. **Reran last year's crop fields** from the GreenScatter paper (SenSys 2026). The results match or beat the
+   paper, and I fixed a bug that skipped parts of soybean fields.
+4. **Showed why leaf area (LAI) changes with flight height**, and tested a rule that fixes most of it.
 
-Benhao's crop pipeline is his work. The only change I made to it is a one-line bug fix, explained at the bottom.
+Benhao's crop pipeline is his work. The only change I made to it is a one-line bug fix, explained in section 5.
 
 ---
 
@@ -36,6 +37,7 @@ Benhao's crop pipeline is his work. The only change I made to it is a one-line b
 | `profile_views.py` | Makes side-view pictures through each tag for figures |
 | `prepare_2025.py` | Cuts the 2025 crop fields out of Benhao's old Terra files |
 | `rerun_2025.py` | Reruns those fields and compares them to the paper's ground truth |
+| `lai_density_test.py` | Tests how LAI changes with point density (flight height) and checks a fix |
 | `height_based_counter.py` | Benhao's file, with my fix for a soybean crash |
 
 ---
@@ -113,22 +115,86 @@ the lab NAS. It also saves an overview picture so you can check the square sits 
 `rerun_2025.py` then runs every field **twice**:
 
 - **Benhao's settings** — his original code, with the leaf-area cube size he picked for each field.
-- **My settings** — the fixed code, with one cube size for every field.
+- **My settings** — the fixed code, with one cube size (0.5 cm) for every field.
 
 It compares both to the paper's exact ground truth (from Benhao's `plotting/plot_bar.py`) and makes bar charts
-with three bars per field: ground truth, his settings, mine. Everything is saved in `runs_2025\`.
+with three bars per field. Everything is saved in `runs_2025\`.
+
+**Results:** the rerun matches or beats the paper.
+
+| Average error | Benhao's settings | My settings | The paper |
+| :--- | :---: | :---: | :---: |
+| **Plant density** | 6.6% | 7.3% | 8.19% |
+| **Plant height** | 10.4% | 8.9% | 8.92% |
+| **Leaf area (LAI)** | 9.0% | 20.2% | 14.71% |
+
+Fields: A, B, C corn and S soybean. S is a square from Benhao's "ifarm soybean 1" flight, compared to the
+average of the paper's two soybean fields (D and E).
+
+![2025 rerun: ground truth vs Benhao's settings vs mine](figures/bars_2025.png)
+
+**What it shows:**
+
+- Density and height are the same in both runs for corn. My bug fix only matters for soybean.
+- On soybean, the fix measured the **whole field (900 m²) instead of 500 m²**, and the height error dropped from
+  +12% to +6%.
+- LAI is where the settings matter. Benhao picked a cube size per field, close to the size that exactly matches
+  the hand measurement. That gives low error, but you can't do it on a new field without hand measurements.
+  One size for every field is the fair test, and that's what section 4 is about.
 
 A few things had to be fixed to make the pipeline run on these files: the code prints Chinese text that crashed
 the Windows console, the GPS-size coordinates broke its 1 cm binning (so each square is shifted to start at 0,0),
 and finished fields are now saved and reused so reruns take minutes instead of hours.
 
-**The big finding:** the right leaf-area (LAI) cube size depends on how dense the points are. The 2025 scans
-have 66,000–109,000 points per m², and 0.5 cm cubes work. The sparser 2026 flights need about 2 cm. So LAI
-changes with flight height unless the cube size is picked from the point density.
+---
+
+## 4. Why LAI changes with flight height
+
+```
+python lai_density_test.py
+```
+
+**The problem:** Benhao's LAI method fills the plants with small cubes and counts how many have a laser point.
+Flying higher gives fewer points, so fewer cubes get filled, and LAI drops even though the plants are the same.
+
+**The test:** I took the LAI tile of each 2025 field (70,000–231,000 points per m²) and randomly kept 50%, 25%,
+10%, 5%, 2% and 1% of the points, like flying higher and higher. Then I ran Benhao's exact LAI math at 18 cube
+sizes for each one. (Check: at 100% of the points it gives the same LAI as Benhao's code.)
+
+**What I found:**
+
+- **Same corn, different answer.** With a fixed 0.5 cm cube, field A's LAI goes from 3.35 to 0.10 as the points
+  thin out.
+- **The right cube size follows the point density.** It grows from about 0.5 cm at full density to 3–4 cm at
+  1% of the points:
+
+![Best cube size vs point density](figures/best_cube_vs_density.png)
+
+- **A simple rule fixes most of it:** cube size = √(1.76 ÷ points per m²). I tested it fairly: for each field,
+  the number was fitted on the other two fields only.
+
+| Average LAI error (all fields, all densities) | Error |
+| :--- | :---: |
+| One 0.5 cm cube size | 66.7% |
+| One 2 cm cube size | 358.9% |
+| **Cube size from the rule** | **45.4%** |
+
+![LAI error vs point density](figures/lai_error_vs_density.png)
+
+**Where it still falls short:**
+
+- Below about 40,000 points per m², the rule has the lowest error at every density. Above that, the cubes on the
+  leaves fill up, and a fixed 0.5 cm cube does better. But 0.5 cm was chosen on these same full-density fields,
+  so that comparison favors it.
+- The number in the rule is different for each field (about 1.3, 1.8 and 2.3), and it's bigger for fields with
+  more leaves. So the rule makes scans **comparable across flight heights**, but one hand measurement per crop is
+  still needed to set it.
+- With 2 cm cubes on dense data, the code hits its ceiling of 27.63 (every column blocked), so those values aren't
+  real measurements.
 
 ---
 
-## 4. The bug fix
+## 5. The bug fix
 
 In `height_based_counter.py`, one line:
 
@@ -139,13 +205,13 @@ In `height_based_counter.py`, one line:
 
 On some soybean tiles this number came out as 0, and the code crashed with
 *"distance must be greater or equal to 1"*, so those tiles were skipped. With the fix every tile gets
-processed — **35–67% more of each soybean field**.
+processed: **35–67% more of each 2026 soybean scan, and 80% more of the 2025 soybean field** (900 m² vs 500 m²).
 
 ---
 
 ## What's next
 
-- Pick the LAI cube size automatically from the point density, so the results don't depend on flight height.
+- Test the cube-size rule on the 2026 flights, which were flown higher and have far fewer points.
 - Measure the understory (the low layer under the trees), for example by counting points between 0.5 and 3 m
   and comparing to hand-measured trunk sizes near each tag.
 - Combine the radar and LiDAR: LiDAR sees the gaps between leaves, while the radar is weakened mostly by
